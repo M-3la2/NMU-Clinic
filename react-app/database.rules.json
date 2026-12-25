@@ -1,0 +1,66 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'manager')"
+      }
+    },
+    "appointments": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "scheduleBlocks": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() != 'patient'"
+    },
+    "refillRequests": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "messages": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "labReports": {
+      "$patientId": {
+        ".read": "auth != null && (auth.uid == $patientId || root.child('users').child(auth.uid).child('role').val() != 'patient')",
+        ".write": "auth != null && (auth.uid == $patientId || root.child('users').child(auth.uid).child('role').val() != 'patient')"
+      }
+    },
+    "auditLogs": {
+      ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'manager'",
+      ".write": "auth != null"
+    },
+    "healthMetrics": {
+      "$patientId": {
+        ".read": "auth != null && (auth.uid == $patientId || root.child('users').child(auth.uid).child('role').val() != 'patient')",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() != 'patient'"
+      }
+    },
+    "invoices": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "inventory": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'manager'"
+    },
+    "products": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'manager'"
+    },
+    "pharmacyOrders": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "settings": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'manager'"
+    }
+  }
+}

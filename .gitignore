@@ -1,0 +1,11 @@
+node_modules
+react-app/node_modules
+react-app/dist
+react-app/.firebase
+.firebase
+.env
+react-app/.env
+*.log
+.vscode
+.idea
+.DS_Store
