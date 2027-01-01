@@ -2,9 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { db } from '../firebase';
 import { ref, get, push } from 'firebase/database';
+import { useLanguage } from '../contexts/LanguageContext';
 import toast from 'react-hot-toast';
 
 export default function ViewPatientModal({ isOpen, onClose, patient }) {
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
+
     const [render, setRender] = useState(isOpen);
     const [isExiting, setIsExiting] = useState(false);
     const [healthData, setHealthData] = useState(null);
@@ -79,13 +83,13 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                 date: new Date().toISOString(),
                 source: 'manual_update',
             });
-            toast.success('تم تحديث القياسات الحيوية بنجاح');
+            toast.success(isAr ? 'تم تحديث القياسات الحيوية بنجاح' : 'Vitals updated successfully');
             setShowVitalsEntry(false);
             setVitalsForm({ bp: '', pulse: '', sugar: '', temp: '' });
             fetchPatientDetails();
         } catch (err) {
             console.error(err);
-            toast.error('تعذر حفظ القياسات الحيوية');
+            toast.error(isAr ? 'تعذر حفظ القياسات الحيوية' : 'Failed to save vitals');
         } finally {
             setActionLoading(false);
         }
@@ -110,7 +114,7 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-label={`ملف المريض ${patient.fullName}`}
+                aria-label={isAr ? `ملف المريض ${patient.fullName}` : `Patient profile ${patient.fullName}`}
                 className={`relative z-10 bg-white dark:bg-slate-900 rounded-2xl w-full max-w-2xl max-h-[88vh] overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl transition-all duration-200 flex flex-col my-auto ${
                     isExiting ? 'scale-95 opacity-0' : 'scale-100 opacity-100 animate-scale-in'
                 }`}
@@ -131,7 +135,7 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        aria-label="إغلاق"
+                        aria-label={isAr ? 'إغلاق' : 'Close'}
                         className="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 rounded-xl transition-colors shrink-0"
                     >
                         <span className="material-symbols-outlined text-xl" aria-hidden="true">close</span>
@@ -143,7 +147,9 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                     {/* Vitals */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">أحدث المؤشرات الحيوية</h4>
+                            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                {isAr ? 'أحدث المؤشرات الحيوية' : 'Latest Vital Signs'}
+                            </h4>
                             <button
                                 type="button"
                                 onClick={() => setShowVitalsEntry((v) => !v)}
@@ -152,7 +158,7 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                                 <span className="material-symbols-outlined text-sm" aria-hidden="true">
                                     {showVitalsEntry ? 'close' : 'add'}
                                 </span>
-                                {showVitalsEntry ? 'إلغاء' : 'تحديث يدوي'}
+                                {showVitalsEntry ? (isAr ? 'إلغاء' : 'Cancel') : (isAr ? 'تحديث يدوي' : 'Log Vitals')}
                             </button>
                         </div>
 
@@ -162,10 +168,10 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                                 className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4"
                             >
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    <VitalsInput label="الضغط" placeholder="120/80" value={vitalsForm.bp} onChange={(v) => setVitalsForm({ ...vitalsForm, bp: v })} />
-                                    <VitalsInput label="النبض" placeholder="75" value={vitalsForm.pulse} onChange={(v) => setVitalsForm({ ...vitalsForm, pulse: v })} />
-                                    <VitalsInput label="السكر" placeholder="95" value={vitalsForm.sugar} onChange={(v) => setVitalsForm({ ...vitalsForm, sugar: v })} />
-                                    <VitalsInput label="الحرارة" placeholder="37" value={vitalsForm.temp} onChange={(v) => setVitalsForm({ ...vitalsForm, temp: v })} />
+                                    <VitalsInput label={isAr ? 'الضغط' : 'BP'} placeholder="120/80" value={vitalsForm.bp} onChange={(v) => setVitalsForm({ ...vitalsForm, bp: v })} />
+                                    <VitalsInput label={isAr ? 'النبض' : 'Pulse'} placeholder="75" value={vitalsForm.pulse} onChange={(v) => setVitalsForm({ ...vitalsForm, pulse: v })} />
+                                    <VitalsInput label={isAr ? 'السكر' : 'Glucose'} placeholder="95" value={vitalsForm.sugar} onChange={(v) => setVitalsForm({ ...vitalsForm, sugar: v })} />
+                                    <VitalsInput label={isAr ? 'الحرارة' : 'Temp'} placeholder="37" value={vitalsForm.temp} onChange={(v) => setVitalsForm({ ...vitalsForm, temp: v })} />
                                 </div>
                                 <button
                                     type="submit"
@@ -175,36 +181,42 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                                     {actionLoading ? (
                                         <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                     ) : (
-                                        'حفظ القياسات الجديدة'
+                                        isAr ? 'حفظ القياسات الجديدة' : 'Save Vitals'
                                     )}
                                 </button>
                             </form>
                         ) : (
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <VitalCard icon="monitor_heart" label="النبض" value={healthData?.pulse || '--'} unit="bpm" color="red" />
-                                <VitalCard icon="blood_pressure" label="الضغط" value={healthData?.bp || '--'} unit="mmHg" color="cyan" />
-                                <VitalCard icon="bloodtype" label="السكر" value={healthData?.sugar || '--'} unit="mg/dL" color="emerald" />
-                                <VitalCard icon="weight" label="الوزن" value={healthData?.weight || '--'} unit="kg" color="amber" />
+                                <VitalCard icon="monitor_heart" label={isAr ? 'النبض' : 'Heart Rate'} value={healthData?.pulse || '--'} unit="bpm" color="red" />
+                                <VitalCard icon="blood_pressure" label={isAr ? 'الضغط' : 'Blood Pressure'} value={healthData?.bp || '--'} unit="mmHg" color="cyan" />
+                                <VitalCard icon="bloodtype" label={isAr ? 'السكر' : 'Glucose'} value={healthData?.sugar || '--'} unit="mg/dL" color="emerald" />
+                                <VitalCard icon="weight" label={isAr ? 'الوزن' : 'Weight'} value={healthData?.weight || '--'} unit="kg" color="amber" />
                             </div>
                         )}
                     </div>
 
                     {/* Contact Info */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <ContactItem icon="mail" label="البريد الإلكتروني" value={patient.email || '--'} />
-                        <ContactItem icon="call" label="رقم الهاتف" value={patient.phone || 'غير مسجل'} />
-                        <ContactItem icon="cake" label="تاريخ الميلاد" value={patient.birthDate || '--'} />
+                        <ContactItem icon="mail" label={isAr ? 'البريد الإلكتروني' : 'Email'} value={patient.email || '--'} />
+                        <ContactItem icon="call" label={isAr ? 'رقم الهاتف' : 'Phone'} value={patient.phone || (isAr ? 'غير مسجل' : 'Not set')} />
+                        <ContactItem icon="cake" label={isAr ? 'تاريخ الميلاد' : 'Date of Birth'} value={patient.birthDate || '--'} />
                     </div>
 
                     {/* Medical History */}
                     <div className="space-y-3">
-                        <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">السجل الطبي (آخر الزيارات)</h4>
+                        <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                            {isAr ? 'السجل الطبي (آخر الزيارات)' : 'Medical History (Recent Visits)'}
+                        </h4>
                         {loading ? (
-                            <div className="py-8 text-center text-xs text-slate-400">جاري تحميل السجلات...</div>
+                            <div className="py-8 text-center text-xs text-slate-400">
+                                {isAr ? 'جاري تحميل السجلات...' : 'Loading records...'}
+                            </div>
                         ) : history.length === 0 ? (
                             <div className="bg-white dark:bg-slate-900 border border-dashed border-slate-200 dark:border-slate-800 p-8 rounded-2xl text-center text-slate-400">
                                 <span className="material-symbols-outlined text-4xl mb-2" aria-hidden="true">folder_off</span>
-                                <p className="text-sm font-semibold">لا يوجد تاريخ مرضي مسجل</p>
+                                <p className="text-sm font-semibold">
+                                    {isAr ? 'لا يوجد تاريخ مرضي مسجل' : 'No medical history recorded'}
+                                </p>
                             </div>
                         ) : (
                             <div className="space-y-3">
@@ -214,13 +226,15 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                                         className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 rounded-xl"
                                     >
                                         <div className="flex items-center justify-between gap-2 mb-2">
-                                            <p className="text-sm font-bold text-slate-900 dark:text-white">د. {h.doctorName}</p>
+                                            <p className="text-sm font-bold text-slate-900 dark:text-white">
+                                                {isAr ? `د. ${h.doctorName}` : `Dr. ${h.doctorName}`}
+                                            </p>
                                             <span className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/60 px-2.5 py-0.5 rounded-md tabular-nums">
                                                 {h.date}
                                             </span>
                                         </div>
                                         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                                            {h.doctorNotes || 'كشف طبي دوري'}
+                                            {h.doctorNotes || (isAr ? 'كشف طبي دوري' : 'Routine clinical checkup')}
                                         </p>
                                         {h.prescriptions?.length > 0 && (
                                             <div className="flex flex-wrap gap-1.5">
@@ -248,7 +262,7 @@ export default function ViewPatientModal({ isOpen, onClose, patient }) {
                         onClick={onClose}
                         className="h-10 px-6 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl font-bold text-sm transition-colors"
                     >
-                        إغلاق الملف
+                        {isAr ? 'إغلاق الملف' : 'Close Profile'}
                     </button>
                 </div>
             </div>

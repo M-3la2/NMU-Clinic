@@ -3,13 +3,17 @@ import { createPortal } from 'react-dom';
 import { db } from '../../firebase';
 import { ref, get } from 'firebase/database';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import AISearch from '../../components/AISearch';
+import { Card, Button, EmptyState, Skeleton } from '../../components/ui';
 
 export default function DoctorRecords() {
     const { currentUser } = useAuth();
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
+
     const [records, setRecords] = useState([]);
     const [loading, setLoading] = useState(true);
-
     const [selectedRecord, setSelectedRecord] = useState(null);
 
     useEffect(() => {
@@ -37,169 +41,209 @@ export default function DoctorRecords() {
     }, [currentUser]);
 
     return (
-        <div className="space-y-10 pb-10 text-right">
-            <div className="flex flex-col md:flex-row-reverse justify-between items-start md:items-center gap-6">
+        <div className="space-y-8 pb-10">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 dark:text-white tracking-tight">الأرشيف الطبي الذكي</h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium italic">مراجعة كافة التقارير والحالات مع قوة البحث بالذكاء الاصطناعي.</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        {isAr ? 'الأرشيف الطبي الذكي' : 'Smart Medical Archive'}
+                    </h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        {isAr
+                            ? 'مراجعة كافة التقارير والحالات مع قوة البحث بالذكاء الاصطناعي.'
+                            : 'Review completed clinical reports and patient history with AI-powered search.'}
+                    </p>
                 </div>
                 <div className="w-full md:w-auto flex-1 max-w-xl">
-                    <AISearch 
-                        role="Doctor" 
-                        placeholder="ابحث في تاريخ المرضى (مثلاً: حالات البرد في الشتاء)..." 
-                        contextData={records} 
+                    <AISearch
+                        role="Doctor"
+                        placeholder={
+                            isAr
+                                ? 'ابحث في تاريخ المرضى (مثلاً: حالات البرد في الشتاء)...'
+                                : 'Search patient history (e.g., hypertension follow-ups)...'
+                        }
+                        contextData={records}
                     />
                 </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <Card padding="p-0" className="overflow-hidden">
                 <div className="overflow-x-auto custom-scrollbar">
-                    <table className="w-full text-right min-w-[800px]">
+                    <table className="w-full text-start min-w-[720px]">
                         <thead>
-                            <tr className="bg-slate-50/50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 text-[10px] font-black uppercase tracking-[0.2em] border-b border-slate-100 dark:border-slate-800">
-                                <th className="px-8 py-6">المريض</th>
-                                <th className="px-8 py-6">تاريخ الكشف</th>
-                                <th className="px-8 py-6">ملخص التشخيص</th>
-                                <th className="px-8 py-6 text-center">الإجراء</th>
+                            <tr className="bg-slate-50/70 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
+                                <th className="px-6 py-4 text-start">{isAr ? 'المريض' : 'Patient'}</th>
+                                <th className="px-6 py-4 text-start">{isAr ? 'تاريخ الكشف' : 'Visit Date'}</th>
+                                <th className="px-6 py-4 text-start">{isAr ? 'ملخص التشخيص' : 'Diagnosis Summary'}</th>
+                                <th className="px-6 py-4 text-center">{isAr ? 'الإجراء' : 'Action'}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {loading ? (
-                                <tr>
-                                    <td colSpan="4" className="text-center p-20">
-                                        <div className="flex flex-col items-center justify-center text-slate-400">
-                                            <div className="w-12 h-12 border-4 border-cyan-200/70 dark:border-cyan-800/30 border-t-cyan-700 rounded-full animate-spin mb-4"></div>
-                                            <p className="font-black text-xs uppercase tracking-widest">جاري تحميل الأرشيف...</p>
-                                        </div>
-                                    </td>
-                                </tr>
+                                Array.from({ length: 4 }).map((_, i) => (
+                                    <tr key={i}>
+                                        <td className="px-6 py-4"><Skeleton className="h-5 w-36" /></td>
+                                        <td className="px-6 py-4"><Skeleton className="h-5 w-24" /></td>
+                                        <td className="px-6 py-4"><Skeleton className="h-5 w-64" /></td>
+                                        <td className="px-6 py-4"><Skeleton className="h-9 w-9 mx-auto rounded-xl" /></td>
+                                    </tr>
+                                ))
                             ) : records.length === 0 ? (
                                 <tr>
-                                    <td colSpan="4" className="text-center p-20">
-                                        <div className="flex flex-col items-center justify-center text-slate-400/50 italic font-bold">
-                                            <span className="material-symbols-outlined text-6xl mb-4">folder_off</span>
-                                            <p className="text-lg">لا توجد سجلات طبية حتى الآن</p>
-                                        </div>
+                                    <td colSpan="4" className="p-8">
+                                        <EmptyState
+                                            icon="folder_off"
+                                            title={isAr ? 'لا توجد سجلات طبية حتى الآن' : 'No medical records yet'}
+                                            description={
+                                                isAr
+                                                    ? 'ستظهر التقارير الطبية هنا تلقائياً بعد إتمام الكشوفات.'
+                                                    : 'Completed consultation reports will appear here automatically.'
+                                            }
+                                        />
                                     </td>
                                 </tr>
-                            ) : records.map(record => (
-                                <tr key={record.id} className="hover:bg-cyan-50/20 dark:hover:bg-rose-900/5 transition-all group">
-                                    <td className="px-8 py-6">
-                                        <div className="font-black text-slate-800 dark:text-white text-lg leading-tight mb-1">{record.patientName}</div>
-                                        <p className="text-[10px] text-cyan-600 dark:text-cyan-400 font-black uppercase tracking-widest">ID: {record.id.slice(-6)}</p>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                        <div className="flex items-center justify-end gap-2 text-sm font-bold text-slate-600 dark:text-slate-300">
-                                            <span>{record.date}</span>
-                                            <span className="material-symbols-outlined text-sm text-slate-400">calendar_today</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-8 py-6 max-w-xs">
-                                        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium truncate leading-relaxed">
-                                            {record.doctorNotes || 'تم إنهاء الكشف بنجاح.'}
-                                        </p>
-                                    </td>
-                                    <td className="px-8 py-6">
-                                        <div className="flex justify-center">
-                                            <button 
-                                                onClick={() => setSelectedRecord(record)} 
-                                                className="w-12 h-12 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-slate-400 dark:text-slate-500 flex items-center justify-center rounded-2xl hover:text-cyan-700 dark:hover:text-rose-400 hover:border-cyan-200 dark:hover:border-rose-900 transition-all shadow-sm group-hover:scale-110 group-hover:shadow-lg"
-                                            >
-                                                <span className="material-symbols-outlined text-[24px]">visibility</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
+                            ) : (
+                                records.map(record => (
+                                    <tr key={record.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td className="px-6 py-4">
+                                            <div className="font-bold text-slate-900 dark:text-white text-sm">
+                                                {record.patientName}
+                                            </div>
+                                            <p className="text-[11px] text-cyan-600 dark:text-cyan-400 font-semibold uppercase tracking-wider tabular-nums">
+                                                ID: {record.id.slice(-6).toUpperCase()}
+                                            </p>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                                                <span className="material-symbols-outlined text-base text-slate-400">calendar_today</span>
+                                                <span>{record.date}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-6 py-4 max-w-sm">
+                                            <p className="text-sm text-slate-600 dark:text-slate-300 truncate">
+                                                {record.doctorNotes || (isAr ? 'تم إنهاء الكشف بنجاح.' : 'Consultation completed.')}
+                                            </p>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="flex justify-center">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSelectedRecord(record)}
+                                                    aria-label={isAr ? 'عرض التقرير' : 'View Report'}
+                                                    className="w-10 h-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 flex items-center justify-center rounded-xl hover:text-cyan-700 dark:hover:text-cyan-400 hover:border-cyan-300 dark:hover:border-cyan-700 transition-all"
+                                                >
+                                                    <span className="material-symbols-outlined text-xl">visibility</span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </Card>
 
-            {/* Record Detail Modal */}
             {selectedRecord && createPortal(
-                <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-lg z-[9999] flex items-start justify-center overflow-y-auto py-12 px-4 animate-fade-in" onClick={() => setSelectedRecord(null)}>
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-3xl p-8 lg:p-12 shadow-2xl animate-scale-in text-right border border-white/10" onClick={e => e.stopPropagation()}>
-                        <div className="flex justify-between items-center mb-10 flex-row-reverse border-b border-slate-100 dark:border-slate-800 pb-8">
-                            <div className="text-right">
-                                <h3 className="text-2xl font-black text-slate-800 dark:text-white">تفاصيل التقرير الطبي</h3>
-                                <div className="flex items-center justify-end gap-2 text-cyan-700 dark:text-cyan-400 font-black mt-2 text-sm uppercase tracking-widest">
-                                    <span>{selectedRecord.date}</span>
+                <div
+                    className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[9999] flex items-start justify-center overflow-y-auto py-10 px-4"
+                    onClick={() => setSelectedRecord(null)}
+                >
+                    <div
+                        className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-3xl p-6 md:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-6 my-auto"
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-5">
+                            <div>
+                                <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">
+                                    {isAr ? 'تفاصيل التقرير الطبي' : 'Clinical Report Details'}
+                                </h3>
+                                <div className="flex items-center gap-1.5 text-cyan-700 dark:text-cyan-400 font-bold mt-1 text-xs tabular-nums">
                                     <span className="material-symbols-outlined text-sm">event_available</span>
+                                    <span>{selectedRecord.date}</span>
                                 </div>
                             </div>
-                            <button 
-                                onClick={() => setSelectedRecord(null)} 
-                                className="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center hover:bg-cyan-700 hover:text-white transition-all active:scale-90"
+                            <button
+                                type="button"
+                                onClick={() => setSelectedRecord(null)}
+                                aria-label={isAr ? 'إغلاق' : 'Close'}
+                                className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-cyan-700 hover:text-white flex items-center justify-center transition-colors"
                             >
-                                <span className="material-symbols-outlined text-2xl">close</span>
+                                <span className="material-symbols-outlined">close</span>
                             </button>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
-                            <div className="space-y-3">
-                                <h4 className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-[0.2em] pr-2">بيانات المريض</h4>
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/50 group hover:bg-white dark:hover:bg-slate-800 transition-all">
-                                    <p className="font-black text-xl text-slate-800 dark:text-white leading-tight mb-2">{selectedRecord.patientName}</p>
-                                    <p className="text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-widest">ID: {selectedRecord.patientId.slice(-8)}</p>
-                                </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <p className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider mb-1">
+                                    {isAr ? 'بيانات المريض' : 'Patient'}
+                                </p>
+                                <p className="font-extrabold text-base text-slate-900 dark:text-white">
+                                    {selectedRecord.patientName}
+                                </p>
+                                <p className="text-xs text-slate-400 font-semibold mt-0.5 tabular-nums">
+                                    ID: {selectedRecord.patientId?.slice(-8).toUpperCase()}
+                                </p>
                             </div>
-                            <div className="space-y-3">
-                                <h4 className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-[0.2em] pr-2">نوع الاستشارة</h4>
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-2xl border border-slate-100 dark:border-slate-700/50 group hover:bg-white dark:hover:bg-slate-800 transition-all">
-                                    <p className="font-black text-xl text-slate-800 dark:text-white leading-tight mb-2">{selectedRecord.type || 'كشف عام'}</p>
-                                    <div className="flex items-center justify-end gap-2 text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
-                                        <span>{selectedRecord.time}</span>
-                                        <span className="material-symbols-outlined text-sm">schedule</span>
-                                    </div>
+                            <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                                <p className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider mb-1">
+                                    {isAr ? 'نوع الاستشارة' : 'Visit Type'}
+                                </p>
+                                <p className="font-extrabold text-base text-slate-900 dark:text-white">
+                                    {selectedRecord.type || (isAr ? 'كشف عام' : 'General Consultation')}
+                                </p>
+                                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 mt-0.5 tabular-nums">
+                                    <span className="material-symbols-outlined text-sm">schedule</span>
+                                    <span>{selectedRecord.time}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="space-y-8">
-                            <div className="space-y-3">
-                                <h4 className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-[0.2em] pr-2">التشخيص الطبي والملاحظات</h4>
-                                <div className="bg-slate-50 dark:bg-slate-800/50 p-8 rounded-2xl border border-slate-100 dark:border-slate-700/50 min-h-[140px] text-slate-700 dark:text-slate-300 leading-relaxed font-bold text-lg text-right">
-                                    {selectedRecord.doctorNotes || 'تم إنهاء الكشف وتسجيل الحالة بنجاح دون ملاحظات إضافية.'}
-                                </div>
+                        <div className="space-y-2">
+                            <h4 className="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
+                                {isAr ? 'التشخيص الطبي والملاحظات' : 'Diagnosis & Clinical Notes'}
+                            </h4>
+                            <div className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-xl border border-slate-100 dark:border-slate-800 min-h-[110px] text-slate-700 dark:text-slate-200 leading-relaxed font-medium text-sm whitespace-pre-wrap">
+                                {selectedRecord.doctorNotes ||
+                                    (isAr
+                                        ? 'تم إنهاء الكشف وتسجيل الحالة بنجاح دون ملاحظات إضافية.'
+                                        : 'Consultation completed with no additional clinical notes.')}
                             </div>
+                        </div>
 
-                            {selectedRecord.prescriptions && selectedRecord.prescriptions.length > 0 && (
-                                <div className="space-y-4">
-                                    <h4 className="text-[10px] font-black text-cyan-600 dark:text-cyan-400 uppercase tracking-[0.2em] pr-2">الروشتة الدوائية المعتمدة</h4>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {selectedRecord.prescriptions.map((med, i) => (
-                                            <div key={i} className="flex flex-row-reverse justify-between items-center bg-cyan-50/30 dark:bg-rose-900/10 p-5 rounded-2xl border border-cyan-200/70/50 dark:border-cyan-800/30 group hover:bg-cyan-700 hover:text-white transition-all">
-                                                <div className="font-black text-slate-800 dark:text-white group-hover:text-white text-base">{med.name}</div>
-                                                <div className="flex flex-col items-start text-xs font-black text-cyan-700 dark:text-cyan-400 group-hover:text-cyan-100 uppercase tracking-tighter">
-                                                    <span>{med.dose}</span>
-                                                    <span>{med.freq}</span>
-                                                </div>
+                        {selectedRecord.prescriptions && selectedRecord.prescriptions.length > 0 && (
+                            <div className="space-y-3">
+                                <h4 className="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">
+                                    {isAr ? 'الروشتة الدوائية المعتمدة' : 'Approved Prescription'}
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {selectedRecord.prescriptions.map((med, i) => (
+                                        <div
+                                            key={i}
+                                            className="flex justify-between items-center gap-3 bg-cyan-50/50 dark:bg-cyan-950/30 p-4 rounded-xl border border-cyan-200/70 dark:border-cyan-800/40"
+                                        >
+                                            <div className="font-bold text-slate-900 dark:text-white text-sm">{med.name}</div>
+                                            <div className="text-end text-xs font-bold text-cyan-700 dark:text-cyan-400 shrink-0">
+                                                <div>{med.dose}</div>
+                                                <div className="text-[11px] opacity-80">{med.freq}</div>
                                             </div>
-                                        ))}
-                                    </div>
+                                        </div>
+                                    ))}
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        )}
 
-                        <div className="pt-10 flex gap-4">
-                            <button 
-                                onClick={() => window.print()}
-                                className="flex-1 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 py-5 rounded-xl font-black hover:bg-slate-100 dark:hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
-                            >
-                                <span className="material-symbols-outlined">print</span>
-                                طباعة التقرير
-                            </button>
-                            <button 
-                                onClick={() => setSelectedRecord(null)} 
-                                className="flex-[2] bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white py-5 rounded-xl font-black hover:bg-cyan-700 dark:hover:bg-cyan-600 transition-all shadow-2xl dark:shadow-none active:scale-95"
-                            >
-                                إغلاق السجل الطبي
-                            </button>
+                        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex gap-3">
+                            <Button variant="secondary" icon="print" className="flex-1" onClick={() => window.print()}>
+                                {isAr ? 'طباعة التقرير' : 'Print Report'}
+                            </Button>
+                            <Button variant="primary" className="flex-[2]" onClick={() => setSelectedRecord(null)}>
+                                {isAr ? 'إغلاق السجل الطبي' : 'Close Report'}
+                            </Button>
                         </div>
                     </div>
                 </div>,
-            document.body)}
+                document.body
+            )}
         </div>
     );
 }

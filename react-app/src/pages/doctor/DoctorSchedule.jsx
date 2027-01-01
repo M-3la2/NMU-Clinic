@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { db } from '../../firebase';
-import { ref, get, update, push, onValue, set, remove } from 'firebase/database';
+import { ref, get, update, push, onValue } from 'firebase/database';
 import { useAuth } from '../../contexts/AuthContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 import Modal from '../../components/Modal';
 import TelehealthModal from '../../components/TelehealthModal';
 import { analyzeClinicalData, analyzeMedicalImage, checkDrugInteractions, getDrugAlternative, getDrugInfo, generatePreVisitBrief } from '../../services/ai_service';
@@ -11,65 +12,101 @@ import toast from 'react-hot-toast';
 
 // --- Sub-Components ---
 
-const VitalsStats = ({ vitals, onShowHistory, historyCount }) => (
+const VitalsStats = ({ vitals, onShowHistory, historyCount, isAr }) => (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-slate-50/80 dark:bg-slate-800/50 p-5 rounded-2xl border border-white dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center group hover:bg-white dark:hover:bg-slate-800 hover:shadow-md transition-all">
-            <div className="w-10 h-10 bg-white dark:bg-slate-900 rounded-xl shadow-sm flex items-center justify-center text-cyan-600 mb-3 group-hover:scale-110 transition-transform">
+        <div className="bg-slate-50/80 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700 flex flex-col items-center justify-center text-center">
+            <div className="w-10 h-10 bg-white dark:bg-slate-900 rounded-xl shadow-xs flex items-center justify-center text-cyan-600 mb-2">
                 <span className="material-symbols-outlined">cake</span>
             </div>
-            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">العمر</span>
-            <span className="text-lg font-black text-slate-800 dark:text-white">{vitals?.age ? `${vitals.age} سنة` : '--'}</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                {isAr ? 'العمر' : 'Age'}
+            </span>
+            <span className="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">
+                {vitals?.age ? (isAr ? `${vitals.age} سنة` : `${vitals.age} yrs`) : '--'}
+            </span>
         </div>
-        <div className="bg-slate-50/80 dark:bg-slate-800/50 p-5 rounded-2xl border border-white dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center group hover:bg-white dark:hover:bg-slate-800 hover:shadow-md transition-all">
-            <div className="w-10 h-10 bg-white dark:bg-slate-900 rounded-xl shadow-sm flex items-center justify-center text-emerald-500 mb-3 group-hover:scale-110 transition-transform">
+        <div className="bg-slate-50/80 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700 flex flex-col items-center justify-center text-center">
+            <div className="w-10 h-10 bg-white dark:bg-slate-900 rounded-xl shadow-xs flex items-center justify-center text-emerald-500 mb-2">
                 <span className="material-symbols-outlined">monitor_heart</span>
             </div>
-            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">النبض</span>
-            <span className="text-lg font-black text-slate-800 dark:text-white">{vitals?.pulse || vitals?.heartRate || '--'} bpm</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                {isAr ? 'النبض' : 'Heart Rate'}
+            </span>
+            <span className="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">
+                {vitals?.pulse || vitals?.heartRate || '--'} bpm
+            </span>
         </div>
-        <div className="bg-slate-50/80 dark:bg-slate-800/50 p-5 rounded-2xl border border-white dark:border-slate-700 shadow-sm flex flex-col items-center justify-center text-center group hover:bg-white dark:hover:bg-slate-800 hover:shadow-md transition-all">
-            <div className="w-10 h-10 bg-white dark:bg-slate-900 rounded-xl shadow-sm flex items-center justify-center text-blue-500 mb-3 group-hover:scale-110 transition-transform">
+        <div className="bg-slate-50/80 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700 flex flex-col items-center justify-center text-center">
+            <div className="w-10 h-10 bg-white dark:bg-slate-900 rounded-xl shadow-xs flex items-center justify-center text-blue-500 mb-2">
                 <span className="material-symbols-outlined">blood_pressure</span>
             </div>
-            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">الضغط</span>
-            <span className="text-lg font-black text-slate-800 dark:text-white">{vitals?.bp || vitals?.bloodPressure || '--'}</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                {isAr ? 'الضغط' : 'Blood Pressure'}
+            </span>
+            <span className="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">
+                {vitals?.bp || vitals?.bloodPressure || '--'}
+            </span>
         </div>
-        <div className="bg-cyan-700 p-5 rounded-2xl shadow-lg shadow-cyan-200/50 dark:shadow-none flex flex-col items-center justify-center text-center cursor-pointer hover:bg-cyan-800 transition-all group" onClick={onShowHistory}>
-            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center text-white mb-3 group-hover:rotate-12 transition-transform">
+        <button
+            type="button"
+            className="bg-cyan-700 hover:bg-cyan-800 p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center text-center transition-colors"
+            onClick={onShowHistory}
+        >
+            <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center text-white mb-2">
                 <span className="material-symbols-outlined">history</span>
             </div>
-            <span className="text-[10px] font-black text-cyan-100 uppercase tracking-widest">السجل</span>
-            <span className="text-lg font-black text-white">{historyCount} زيارة</span>
-        </div>
+            <span className="text-[11px] font-bold text-cyan-100 uppercase tracking-wider">
+                {isAr ? 'السجل' : 'History'}
+            </span>
+            <span className="text-base font-extrabold text-white tabular-nums">
+                {isAr ? `${historyCount} زيارة` : `${historyCount} visits`}
+            </span>
+        </button>
     </div>
 );
 
-const HistoryPanel = ({ history, onClose }) => (
-    <div className="absolute inset-0 bg-slate-900/10 backdrop-blur-md z-[100] animate-fade-in flex justify-end">
-        <div className="w-full lg:w-[450px] bg-white dark:bg-slate-900 h-full shadow-[-20px_0_50px_rgba(0,0,0,0.1)] p-8 animate-slide-in-right overflow-y-auto custom-scrollbar border-l border-slate-100 dark:border-slate-800">
-            <div className="flex justify-between items-center mb-8">
-                <button onClick={onClose} className="w-10 h-10 flex items-center justify-center rounded-full bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 hover:text-cyan-700 transition-all border border-slate-100 dark:border-slate-700">
+const HistoryPanel = ({ history, onClose, isAr }) => (
+    <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-[10000] flex justify-end">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 h-full shadow-2xl p-6 overflow-y-auto custom-scrollbar border-s border-slate-200 dark:border-slate-800">
+            <div className="flex justify-between items-center mb-6">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                    {isAr ? 'السجل الطبي التاريخي' : 'Past Clinical Visits'}
+                </h3>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-cyan-700 transition-colors"
+                >
                     <span className="material-symbols-outlined">close</span>
                 </button>
-                <h3 className="text-xl font-black text-slate-800 dark:text-white">السجل الطبي التاريخي</h3>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3">
                 {history.length === 0 ? (
-                    <div className="text-center py-20 opacity-30">
-                        <span className="material-symbols-outlined text-6xl text-slate-400 dark:text-slate-600">folder_off</span>
-                        <p className="mt-4 font-bold italic text-slate-500">لا يوجد سجلات سابقة لهذا المريض</p>
+                    <div className="text-center py-16 text-slate-400">
+                        <span className="material-symbols-outlined text-5xl">folder_off</span>
+                        <p className="mt-3 text-sm font-semibold">
+                            {isAr ? 'لا توجد سجلات سابقة لهذا المريض' : 'No prior visits recorded for this patient'}
+                        </p>
                     </div>
                 ) : history.map((h, i) => (
-                    <div key={i} className="bg-white dark:bg-slate-800/50 border-2 border-slate-50 dark:border-slate-800 p-6 rounded-2xl hover:border-cyan-200 dark:hover:border-rose-900 transition-all group shadow-sm hover:shadow-md">
-                        <div className="flex justify-between items-center mb-4 flex-row-reverse">
-                            <span className="px-3 py-1 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-400 text-[10px] font-black rounded-full">{h.date}</span>
-                            <span className="text-xs font-bold text-slate-400 dark:text-slate-500">د. {h.doctorName || 'المختص'}</span>
+                    <div key={i} className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-4 rounded-xl space-y-2">
+                        <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-slate-500">
+                                {isAr ? `د. ${h.doctorName || 'المختص'}` : `Dr. ${h.doctorName || 'Specialist'}`}
+                            </span>
+                            <span className="px-2.5 py-0.5 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-400 text-[11px] font-bold rounded-full tabular-nums">
+                                {h.date}
+                            </span>
                         </div>
-                        <p className="text-sm text-slate-700 dark:text-slate-300 font-bold leading-relaxed text-right mb-4">{h.doctorNotes || h.diagnosis}</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
+                            {h.doctorNotes || h.diagnosis}
+                        </p>
                         {h.prescriptions && (
-                            <div className="flex flex-wrap gap-2 justify-end">
+                            <div className="flex flex-wrap gap-1.5 pt-1">
                                 {h.prescriptions.map((p, j) => (
-                                    <span key={j} className="text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 px-2 py-1 rounded-lg border border-slate-50 dark:border-slate-700"># {p.name}</span>
+                                    <span key={j} className="text-[11px] font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
+                                        {p.name}
+                                    </span>
                                 ))}
                             </div>
                         )}
@@ -80,39 +117,44 @@ const HistoryPanel = ({ history, onClose }) => (
     </div>
 );
 
-const PrescriptionSection = ({ prescription, setPrescription, userProfile, onCheckInteractions, isChecking, interactionData, swappingIdx, setSwappingIdx }) => (
-    <div className="bg-white dark:bg-slate-900 border-2 border-slate-50 dark:border-slate-800 rounded-2xl p-8 flex-1 flex flex-col shadow-sm relative overflow-hidden">
-        {/* Interaction Alert Overlay */}
+const PrescriptionSection = ({ prescription, setPrescription, userProfile, onCheckInteractions, isChecking, interactionData, swappingIdx, setSwappingIdx, isAr }) => (
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex-1 flex flex-col shadow-xs">
         {interactionData && interactionData.hasInteraction && (
-            <div className="mb-6 animate-bounce-subtle">
-                <div className={`p-6 rounded-3xl border-2 flex flex-col gap-3 text-right shadow-xl ${
-                    interactionData.severity === 'high' ? 'bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-900/50' : 
-                    interactionData.severity === 'medium' ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-900/50' :
-                    'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-900/50'
+            <div className="mb-5">
+                <div className={`p-4 rounded-2xl border flex flex-col gap-2 ${
+                    interactionData.severity === 'high'
+                        ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/50'
+                        : interactionData.severity === 'medium'
+                            ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/50'
+                            : 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/50'
                 }`}>
-                    <div className="flex items-center justify-between flex-row-reverse">
-                        <div className="flex items-center gap-3">
-                            <span className={`material-symbols-outlined ${
-                                interactionData.severity === 'high' ? 'text-rose-600' : 'text-amber-600'
-                            }`}>warning</span>
-                            <h5 className={`font-black ${
-                                interactionData.severity === 'high' ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'
-                            }`}>تنبيه تعارض دوائي ({interactionData.severity === 'high' ? 'خطير' : 'متوسط'})</h5>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <span className={`material-symbols-outlined ${interactionData.severity === 'high' ? 'text-red-600' : 'text-amber-600'}`}>warning</span>
+                            <h5 className={`font-extrabold text-sm ${interactionData.severity === 'high' ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                                {isAr
+                                    ? `تنبيه تعارض دوائي (${interactionData.severity === 'high' ? 'خطير' : 'متوسط'})`
+                                    : `Drug Interaction Alert (${interactionData.severity})`}
+                            </h5>
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-widest opacity-40">AI Safety Guard</span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider opacity-60">AI Safety Guard</span>
                     </div>
-                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 leading-relaxed">{interactionData.explanation}</p>
-                    
+                    <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed">{interactionData.explanation}</p>
+
                     {interactionData.alternatives?.length > 0 && (
-                        <div className="mt-2 space-y-2">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">البدائل المقترحة:</p>
+                        <div className="mt-1 space-y-1.5">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                {isAr ? 'البدائل المقترحة:' : 'Suggested Alternatives:'}
+                            </p>
                             {interactionData.alternatives.map((alt, i) => (
-                                <div key={i} className="bg-white/50 dark:bg-slate-900/50 p-3 rounded-xl border border-white dark:border-slate-800 flex justify-between items-center flex-row-reverse">
-                                    <div className="text-right">
-                                        <p className="text-xs font-black text-emerald-600 dark:text-emerald-400">البديل: {alt.suggested}</p>
-                                        <p className="text-[10px] font-bold text-slate-400">{alt.reason}</p>
+                                <div key={i} className="bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-800 flex justify-between items-center gap-3">
+                                    <div>
+                                        <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                                            {isAr ? `البديل: ${alt.suggested}` : `Alternative: ${alt.suggested}`}
+                                        </p>
+                                        <p className="text-[11px] text-slate-500">{alt.reason}</p>
                                     </div>
-                                    <span className="text-[10px] font-bold line-through text-slate-400">{alt.original}</span>
+                                    <span className="text-xs font-semibold line-through text-slate-400">{alt.original}</span>
                                 </div>
                             ))}
                         </div>
@@ -121,58 +163,68 @@ const PrescriptionSection = ({ prescription, setPrescription, userProfile, onChe
             </div>
         )}
 
-        <div className="flex justify-between items-center mb-8 flex-row-reverse">
-            <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-cyan-50 dark:bg-cyan-950/60 rounded-xl flex items-center justify-center text-cyan-700 dark:text-cyan-400">
-                    <span className="material-symbols-outlined">prescriptions</span>
+        <div className="flex justify-between items-center mb-5">
+            <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 bg-cyan-50 dark:bg-cyan-950/60 rounded-xl flex items-center justify-center text-cyan-700 dark:text-cyan-400">
+                    <span className="material-symbols-outlined text-xl">prescriptions</span>
                 </div>
-                <h4 className="font-black text-lg text-slate-800 dark:text-white">الروشتة الدوائية</h4>
+                <h4 className="font-extrabold text-base text-slate-900 dark:text-white">
+                    {isAr ? 'الروشتة الدوائية' : 'Prescription'}
+                </h4>
             </div>
             <div className="flex gap-2">
-                <button 
+                <button
+                    type="button"
                     onClick={onCheckInteractions}
                     disabled={isChecking || prescription.length === 0}
-                    className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black hover:bg-cyan-700 hover:text-white transition-all disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold hover:bg-cyan-700 hover:text-white transition-colors disabled:opacity-50"
                 >
-                    {isChecking ? <span className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span> : <span className="material-symbols-outlined text-sm">security</span>}
-                    فحص التعارضات
+                    {isChecking
+                        ? <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                        : <span className="material-symbols-outlined text-sm">security</span>}
+                    {isAr ? 'فحص التعارضات' : 'Check Interactions'}
                 </button>
-                <button 
+                <button
+                    type="button"
                     onClick={() => setPrescription([...prescription, { name: '', dose: '', freq: '' }])}
-                    className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center hover:bg-cyan-700 transition-all shadow-lg shadow-slate-200 active:scale-90 group"
+                    aria-label={isAr ? 'إضافة دواء' : 'Add medication'}
+                    className="w-9 h-9 rounded-xl bg-cyan-700 text-white flex items-center justify-center hover:bg-cyan-800 transition-colors"
                 >
-                    <span className="material-symbols-outlined group-hover:rotate-90 transition-transform">add</span>
+                    <span className="material-symbols-outlined text-xl">add</span>
                 </button>
             </div>
         </div>
 
-        <div className="space-y-4 flex-1 max-h-[420px] overflow-y-auto custom-scrollbar pl-2">
+        <div className="space-y-3 flex-1 max-h-[380px] overflow-y-auto custom-scrollbar">
             {prescription.length === 0 ? (
-                <div className="text-center py-20 opacity-20 italic font-bold flex flex-col items-center dark:text-slate-500">
-                    <span className="material-symbols-outlined text-5xl mb-2">medication</span>
-                    لا توجد أدوية مضافة
+                <div className="text-center py-12 text-slate-400 flex flex-col items-center">
+                    <span className="material-symbols-outlined text-4xl mb-2 opacity-40">medication</span>
+                    <span className="text-sm font-semibold">{isAr ? 'لا توجد أدوية مضافة' : 'No medications added'}</span>
                 </div>
             ) : prescription.map((med, idx) => (
-                <div key={idx} className="bg-slate-50/80 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-100 dark:border-slate-700 flex flex-col gap-4 group relative hover:bg-white dark:hover:bg-slate-800 hover:border-cyan-200 dark:hover:border-rose-900 transition-all hover:shadow-md">
-                    <button 
+                <div key={idx} className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700 flex flex-col gap-3 group relative">
+                    <button
+                        type="button"
                         onClick={() => setPrescription(prescription.filter((_, i) => i !== idx))}
-                        className="absolute -right-2 -top-2 w-8 h-8 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-full text-slate-300 dark:text-slate-600 hover:text-cyan-700 hover:border-rose-600 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 shadow-lg z-10"
+                        aria-label={isAr ? 'حذف الدواء' : 'Remove medication'}
+                        className="absolute end-2 top-2 w-7 h-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-400 hover:text-red-600 flex items-center justify-center transition-colors"
                     >
-                        <span className="material-symbols-outlined text-[16px]">close</span>
+                        <span className="material-symbols-outlined text-base">close</span>
                     </button>
-                    <div className="flex items-center gap-3 flex-row-reverse">
-                        <span className="w-2 h-2 bg-cyan-600 rounded-full"></span>
-                        <div className="flex-1 relative group/input">
-                            <input 
-                                placeholder="اسم الدواء (تجاري أو علمي)"
-                                className="w-full bg-transparent text-right font-black text-slate-800 dark:text-white outline-none focus:text-cyan-700 dark:focus:text-rose-400 transition-colors text-base"
+                    <div className="flex items-center gap-2 pe-9">
+                        <span className="w-2 h-2 bg-cyan-600 rounded-full shrink-0" />
+                        <div className="flex-1 relative">
+                            <input
+                                placeholder={isAr ? 'اسم الدواء (تجاري أو علمي)' : 'Medication name (brand or generic)'}
+                                className="w-full bg-transparent font-bold text-slate-900 dark:text-white outline-none focus:text-cyan-700 dark:focus:text-cyan-400 transition-colors text-sm pe-9"
                                 value={med.name}
                                 onChange={e => {
                                     const n = [...prescription]; n[idx].name = e.target.value; setPrescription(n);
                                 }}
                             />
                             {med.name && (
-                                <button 
+                                <button
+                                    type="button"
                                     onClick={async () => {
                                         if (!med.name || swappingIdx === idx) return;
                                         setSwappingIdx(idx);
@@ -186,31 +238,35 @@ const PrescriptionSection = ({ prescription, setPrescription, userProfile, onChe
                                         }
                                         setSwappingIdx(null);
                                     }}
-                                    className={`absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-400 dark:text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-all flex items-center justify-center shadow-sm ${swappingIdx === idx ? 'animate-spin text-blue-600' : ''}`}
-                                    title="تبديل ببديل تجاري مصري"
+                                    className={`absolute end-0 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-slate-200/70 dark:bg-slate-700 text-slate-500 hover:text-cyan-700 flex items-center justify-center transition-colors ${swappingIdx === idx ? 'animate-spin text-cyan-600' : ''}`}
+                                    title={isAr ? 'تبديل ببديل متاح' : 'Swap with alternative'}
                                 >
-                                    <span className="material-symbols-outlined text-[18px]">sync</span>
+                                    <span className="material-symbols-outlined text-base">sync</span>
                                 </button>
                             )}
                         </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
-                        <div className="flex flex-col bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-50 dark:border-slate-800">
-                            <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase mb-1 text-right">الجرعة</span>
-                            <input 
-                                className="w-full text-right bg-transparent font-bold text-xs outline-none text-slate-700 dark:text-slate-300"
-                                placeholder="مثال: 500mg"
+                        <div className="bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                                {isAr ? 'الجرعة' : 'Dosage'}
+                            </span>
+                            <input
+                                className="w-full bg-transparent font-semibold text-xs outline-none text-slate-800 dark:text-slate-200"
+                                placeholder={isAr ? 'مثال: 500mg' : 'e.g., 500mg'}
                                 value={med.dose}
                                 onChange={e => {
                                     const n = [...prescription]; n[idx].dose = e.target.value; setPrescription(n);
                                 }}
                             />
                         </div>
-                        <div className="flex flex-col bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-50 dark:border-slate-800">
-                            <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase mb-1 text-right">التكرار</span>
-                            <input 
-                                className="w-full text-right bg-transparent font-bold text-xs outline-none text-slate-700 dark:text-slate-300"
-                                placeholder="3 مرات يومياً"
+                        <div className="bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200/60 dark:border-slate-800">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                                {isAr ? 'التكرار' : 'Frequency'}
+                            </span>
+                            <input
+                                className="w-full bg-transparent font-semibold text-xs outline-none text-slate-800 dark:text-slate-200"
+                                placeholder={isAr ? '3 مرات يومياً' : '3x daily'}
                                 value={med.freq}
                                 onChange={e => {
                                     const n = [...prescription]; n[idx].freq = e.target.value; setPrescription(n);
@@ -222,104 +278,121 @@ const PrescriptionSection = ({ prescription, setPrescription, userProfile, onChe
             ))}
         </div>
 
-        <div className="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-row-reverse">
-            <div className="text-right">
-                <p className="text-[10px] font-black text-slate-300 dark:text-slate-600 uppercase tracking-widest mb-1">Doctor Authorization</p>
-                <p className="font-black text-slate-800 dark:text-white text-base leading-none mb-1">د. {userProfile?.fullName}</p>
-                <p className="text-[11px] font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-widest">{userProfile?.specialization || 'Consultant Specialist'}</p>
+        <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                    {isAr ? 'توقيع الطبيب المعتمد' : 'Doctor Authorization'}
+                </p>
+                <p className="font-extrabold text-slate-900 dark:text-white text-sm">
+                    {isAr ? `د. ${userProfile?.fullName}` : `Dr. ${userProfile?.fullName}`}
+                </p>
+                <p className="text-xs font-semibold text-cyan-700 dark:text-cyan-400">
+                    {userProfile?.specialization || (isAr ? 'استشاري متخصص' : 'Consultant Specialist')}
+                </p>
             </div>
-            <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800/50 rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-300 dark:text-slate-600 hover:border-cyan-200 hover:text-rose-200 transition-all group/sign cursor-pointer">
-                <span className="material-symbols-outlined text-4xl group-hover/sign:scale-110 transition-transform">signature</span>
+            <div className="w-14 h-14 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400">
+                <span className="material-symbols-outlined text-2xl">signature</span>
             </div>
         </div>
     </div>
 );
 
-const VitalsEntry = ({ vitalsForm, setVitalsForm }) => (
-    <div className="bg-white dark:bg-slate-900 border-2 border-slate-50 dark:border-slate-800 rounded-2xl p-8 shadow-sm">
-        <div className="flex items-center gap-3 mb-8 flex-row-reverse">
-            <div className="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400">
-                <span className="material-symbols-outlined">analytics</span>
+const VitalsEntry = ({ vitalsForm, setVitalsForm, isAr }) => (
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs">
+        <div className="flex items-center gap-2.5 mb-5">
+            <div className="w-9 h-9 bg-blue-50 dark:bg-blue-950/50 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <span className="material-symbols-outlined text-xl">analytics</span>
             </div>
-            <h4 className="font-black text-lg text-slate-800 dark:text-white">المؤشرات الحيوية</h4>
+            <h4 className="font-extrabold text-base text-slate-900 dark:text-white">
+                {isAr ? 'المؤشرات الحيوية' : 'Vital Signs'}
+            </h4>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2 text-right">
-                <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest pr-2">ضغط الدم</label>
-                <input 
+        <div className="grid grid-cols-2 gap-3.5">
+            <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                    {isAr ? 'ضغط الدم' : 'Blood Pressure'}
+                </label>
+                <input
                     placeholder="120/80"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 p-4 rounded-2xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 transition-all font-bold text-center text-slate-800 dark:text-white"
+                    dir="ltr"
+                    className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 transition-all font-bold text-center text-sm text-slate-900 dark:text-white tabular-nums"
                     value={vitalsForm.bp}
-                    onChange={e => setVitalsForm({...vitalsForm, bp: e.target.value})}
+                    onChange={e => setVitalsForm({ ...vitalsForm, bp: e.target.value })}
                 />
             </div>
-            <div className="space-y-2 text-right">
-                <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest pr-2">السكري (mg/dL)</label>
-                <input 
+            <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                    {isAr ? 'السكري (mg/dL)' : 'Glucose (mg/dL)'}
+                </label>
+                <input
                     placeholder="90"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 p-4 rounded-2xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 transition-all font-bold text-center text-slate-800 dark:text-white"
+                    dir="ltr"
+                    className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 transition-all font-bold text-center text-sm text-slate-900 dark:text-white tabular-nums"
                     value={vitalsForm.sugar}
-                    onChange={e => setVitalsForm({...vitalsForm, sugar: e.target.value})}
+                    onChange={e => setVitalsForm({ ...vitalsForm, sugar: e.target.value })}
                 />
             </div>
-            <div className="space-y-2 text-right">
-                <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest pr-2">النبض (bpm)</label>
-                <input 
+            <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                    {isAr ? 'النبض (bpm)' : 'Pulse (bpm)'}
+                </label>
+                <input
                     placeholder="75"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 p-4 rounded-2xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 transition-all font-bold text-center text-slate-800 dark:text-white"
+                    dir="ltr"
+                    className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 transition-all font-bold text-center text-sm text-slate-900 dark:text-white tabular-nums"
                     value={vitalsForm.pulse}
-                    onChange={e => setVitalsForm({...vitalsForm, pulse: e.target.value})}
+                    onChange={e => setVitalsForm({ ...vitalsForm, pulse: e.target.value })}
                 />
             </div>
-            <div className="space-y-2 text-right">
-                <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest pr-2">الحرارة (C°)</label>
-                <input 
+            <div>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1">
+                    {isAr ? 'الحرارة (°C)' : 'Temp (°C)'}
+                </label>
+                <input
                     placeholder="37"
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 p-4 rounded-2xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 transition-all font-bold text-center text-slate-800 dark:text-white"
+                    dir="ltr"
+                    className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 rounded-xl outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 transition-all font-bold text-center text-sm text-slate-900 dark:text-white tabular-nums"
                     value={vitalsForm.temp}
-                    onChange={e => setVitalsForm({...vitalsForm, temp: e.target.value})}
+                    onChange={e => setVitalsForm({ ...vitalsForm, temp: e.target.value })}
                 />
             </div>
         </div>
     </div>
 );
 
-const DiagnosisSection = ({ notes, setNotes }) => (
-    <div className="relative">
-        <div className="flex justify-between items-center mb-4 flex-row-reverse px-2">
-            <label className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-cyan-700 dark:text-cyan-400 text-lg">edit_note</span>
-                <span className="text-sm font-black text-slate-700 dark:text-slate-300">التشخيص الطبي</span>
-            </label>
+const DiagnosisSection = ({ notes, setNotes, isAr }) => (
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs flex flex-col">
+        <div className="flex items-center gap-2 mb-3">
+            <span className="material-symbols-outlined text-cyan-700 dark:text-cyan-400 text-xl">edit_note</span>
+            <span className="text-base font-extrabold text-slate-900 dark:text-white">
+                {isAr ? 'التشخيص الطبي' : 'Clinical Notes & Diagnosis'}
+            </span>
         </div>
-        <textarea 
-            rows="8"
-            className="w-full bg-slate-50 dark:bg-slate-800 border-2 border-slate-50 dark:border-slate-700 p-6 rounded-2xl text-right font-bold text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600/20 focus:ring-4 focus:ring-rose-500/5 outline-none transition-all resize-none shadow-inner text-lg leading-relaxed"
-            placeholder="ابدأ بكتابة الوصف التفصيلي للحالة والتشخيص النهائي هنا..."
+        <textarea
+            rows="7"
+            className="w-full flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-xl font-medium text-slate-800 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 outline-none transition-all resize-none text-sm leading-relaxed"
+            placeholder={
+                isAr
+                    ? 'ابدأ بكتابة الوصف التفصيلي للحالة والتشخيص النهائي هنا...'
+                    : 'Enter subjective complaints, objective findings, assessment, and treatment plan...'
+            }
             value={notes}
             onChange={e => setNotes(e.target.value)}
-        ></textarea>
-    </div>
-);
-
-const DetailRow = ({ icon, label, value, color = "text-slate-400" }) => (
-    <div className="flex items-start gap-3 flex-row-reverse text-right bg-white/5 p-2 rounded-xl border border-white/5">
-        <span className={`material-symbols-outlined text-[14px] mt-0.5 ${color}`}>{icon}</span>
-        <div className="flex-1">
-            <span className="text-[9px] font-black text-white/40 uppercase tracking-tighter block mb-0.5">{label}</span>
-            <p className="text-[11px] font-medium text-slate-300 leading-normal">{value || 'غير محدد'}</p>
-        </div>
+        />
     </div>
 );
 
 export default function DoctorSchedule() {
     const { currentUser, userProfile } = useAuth();
+    const { language } = useLanguage();
+    const isAr = language === 'ar';
+
     const [appointments, setAppointments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedDate, setSelectedDate] = useState(new Date().toLocaleDateString('en-CA'));
-    const [filterMode, setFilterMode] = useState('daily'); // 'daily' or 'all'
-    
+    const [filterMode, setFilterMode] = useState('daily');
+
     const [examModal, setExamModal] = useState({ isOpen: false, data: null });
     const [notes, setNotes] = useState('');
     const [vitals, setVitals] = useState(null);
@@ -354,7 +427,7 @@ export default function DoctorSchedule() {
 
     useEffect(() => {
         if (!currentUser) return;
-        
+
         const apptsRef = ref(db, 'appointments');
         const unsubAppts = onValue(apptsRef, (snapshot) => {
             const results = [];
@@ -367,8 +440,8 @@ export default function DoctorSchedule() {
                 });
             }
             setAppointments(results.sort((a, b) => {
-                const dateA = new Date(`${a.date} ${a.time.replace('PM', ' PM').replace('AM', ' AM')}`);
-                const dateB = new Date(`${b.date} ${b.time.replace('PM', ' PM').replace('AM', ' AM')}`);
+                const dateA = new Date(`${a.date} ${(a.time || '').replace('PM', ' PM').replace('AM', ' AM')}`);
+                const dateB = new Date(`${b.date} ${(b.time || '').replace('PM', ' PM').replace('AM', ' AM')}`);
                 return dateB - dateA;
             }));
             setLoading(false);
@@ -438,7 +511,9 @@ export default function DoctorSchedule() {
             }
             setHistory(historyData.reverse());
             setExamModal({ isOpen: true, data: appt });
-        } catch (err) { console.error(err); }
+        } catch (err) {
+            console.error(err);
+        }
     };
 
     const handleGenerateBrief = async () => {
@@ -454,11 +529,11 @@ export default function DoctorSchedule() {
             if (brief && !brief._error) {
                 setPreVisitBrief(brief);
             } else {
-                toast.error('تعذر توليد الملخص حالياً');
+                toast.error(isAr ? 'تعذر توليد الملخص حالياً' : 'Unable to generate AI brief right now');
             }
         } catch (err) {
             console.error(err);
-            toast.error('تعذر توليد الملخص حالياً');
+            toast.error(isAr ? 'تعذر توليد الملخص حالياً' : 'Unable to generate AI brief right now');
         } finally {
             setLoadingBrief(false);
         }
@@ -466,10 +541,9 @@ export default function DoctorSchedule() {
 
     const handleApplySoapTemplate = (tpl) => {
         setNotes(formatSoapToNotes(tpl));
-        toast.success(`تم تطبيق قالب: ${tpl.labelAr}`);
+        toast.success(isAr ? `تم تطبيق قالب: ${tpl.labelAr}` : `Applied template: ${tpl.labelEn || tpl.labelAr}`);
     };
 
-    // Real-time Refill Requests listener for this doctor
     useEffect(() => {
         if (!currentUser) return;
         const unsub = onValue(ref(db, 'refillRequests'), (snap) => {
@@ -492,25 +566,35 @@ export default function DoctorSchedule() {
             await update(ref(db, `refillRequests/${req.id}`), { status, decidedAt: new Date().toISOString() });
             await push(ref(db, 'notifications'), {
                 userId: req.patientId,
-                title: status === 'approved' ? 'تمت الموافقة على تجديد الروشتة' : 'تم رفض طلب تجديد الروشتة',
+                title: status === 'approved'
+                    ? (isAr ? 'تمت الموافقة على تجديد الروشتة' : 'Prescription Refill Approved')
+                    : (isAr ? 'تم رفض طلب تجديد الروشتة' : 'Prescription Refill Declined'),
                 message: status === 'approved'
-                    ? `وافق د. ${userProfile?.fullName} على إعادة صرف الروشتة. يمكنك طلب التوصيل الآن.`
-                    : `يرجى حجز موعد متابعة مع د. ${userProfile?.fullName} قبل تجديد الدواء.`,
+                    ? (isAr
+                        ? `وافق د. ${userProfile?.fullName} على إعادة صرف الروشتة. يمكنك طلب التوصيل الآن.`
+                        : `Dr. ${userProfile?.fullName} approved your prescription refill. You can now order delivery.`)
+                    : (isAr
+                        ? `يرجى حجز موعد متابعة مع د. ${userProfile?.fullName} قبل تجديد الدواء.`
+                        : `Please book a follow-up visit with Dr. ${userProfile?.fullName} before refilling this medication.`),
                 date: new Date().toISOString(),
                 isRead: false,
                 type: 'refill_decision',
             });
-            toast.success(status === 'approved' ? 'تمت الموافقة على التجديد' : 'تم رفض الطلب');
+            toast.success(
+                status === 'approved'
+                    ? (isAr ? 'تمت الموافقة على التجديد' : 'Refill approved')
+                    : (isAr ? 'تم رفض الطلب' : 'Refill declined')
+            );
         } catch (err) {
             console.error(err);
-            toast.error('تعذر تحديث طلب التجديد');
+            toast.error(isAr ? 'تعذر تحديث طلب التجديد' : 'Failed to update refill request');
         }
     };
 
     const toggleVoiceDictation = () => {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-            toast.error('المتصفح لا يدعم الإملاء الصوتي (استخدم Chrome أو Edge)');
+            toast.error(isAr ? 'المتصفح لا يدعم الإملاء الصوتي (استخدم Chrome أو Edge)' : 'Browser does not support Voice Dictation (use Chrome or Edge)');
             return;
         }
         if (isDictating) {
@@ -519,7 +603,7 @@ export default function DoctorSchedule() {
             return;
         }
         const recognition = new SpeechRecognition();
-        recognition.lang = document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG';
+        recognition.lang = isAr ? 'ar-EG' : 'en-US';
         recognition.continuous = true;
         recognition.interimResults = false;
         recognition.onresult = (event) => {
@@ -536,7 +620,7 @@ export default function DoctorSchedule() {
         recognitionRef.current = recognition;
         recognition.start();
         setIsDictating(true);
-        toast.success('بدأ الإملاء الصوتي... تحدث الآن');
+        toast.success(isAr ? 'بدأ الإملاء الصوتي... تحدث الآن' : 'Voice dictation started... speak now');
     };
 
     const handleInteractionCheck = async () => {
@@ -555,26 +639,27 @@ export default function DoctorSchedule() {
 
     const handleAIAnalysis = async () => {
         const hasVitals = vitalsForm.bp || vitalsForm.pulse || vitalsForm.temp || vitalsForm.sugar;
-        
+
         if (!notes && !hasVitals) {
-            toast.error('يرجى إدخال ملاحظات طبية أو مؤشرات حيوية لتحليل الحالة', {
-                style: { borderRadius: '1rem', background: '#0f172a', color: '#fff', fontWeight: 'bold' }
-            });
+            toast.error(
+                isAr
+                    ? 'يرجى إدخال ملاحظات طبية أو مؤشرات حيوية لتحليل الحالة'
+                    : 'Please enter clinical notes or vitals to run AI analysis'
+            );
             return;
         }
 
         setIsAnalyzing(true);
         setAiResult(null);
         try {
-            // Include vitals in the analysis even if notes are empty
-            const result = await analyzeClinicalData(notes || "تحليل المؤشرات الحيوية فقط", vitalsForm, history);
-            
+            const result = await analyzeClinicalData(notes || 'Vitals analysis', vitalsForm, history);
+
             if (result?._error === 'rate_limit') {
                 setAiResult(result);
                 setCooldown(60);
             } else if (result) {
                 const suggestionsWithStock = result.suggestions?.map(s => {
-                    const inStock = inventory.some(item => 
+                    const inStock = inventory.some(item =>
                         item.name.toLowerCase().includes(s.name.toLowerCase()) && item.quantity > 0
                     );
                     return { ...s, inStock };
@@ -584,13 +669,13 @@ export default function DoctorSchedule() {
                 setAiResult({ _error: 'api_error' });
             }
         } catch (err) {
-            console.error("AI Analysis Error:", err);
+            console.error('AI Analysis Error:', err);
             setAiResult({ _error: 'unknown' });
         }
         setIsAnalyzing(false);
     };
 
-    const handleShowDrugInfo = async (drugName, category = "عام") => {
+    const handleShowDrugInfo = async (drugName, category = 'General') => {
         setIsLoadingDrugInfo(true);
         setDrugInfoModal({ isOpen: true, data: null, drugName });
         try {
@@ -598,7 +683,7 @@ export default function DoctorSchedule() {
             setDrugInfoModal({ isOpen: true, data: info, drugName });
         } catch (err) {
             console.error(err);
-            toast.error("فشل في جلب معلومات الدواء");
+            toast.error(isAr ? 'فشل في جلب معلومات الدواء' : 'Failed to fetch drug details');
         } finally {
             setIsLoadingDrugInfo(false);
         }
@@ -607,11 +692,11 @@ export default function DoctorSchedule() {
     const handleImageUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        
+
         setIsAnalyzingImage(true);
         setImageAnalysis(null);
         setImagePreview(URL.createObjectURL(file));
-        
+
         const reader = new FileReader();
         reader.onloadend = async () => {
             const base64 = reader.result.split(',')[1];
@@ -641,7 +726,7 @@ export default function DoctorSchedule() {
                 status: 'completed',
                 doctorNotes: notes,
                 prescriptions: prescription.filter(p => p.name),
-                vitals: vitalsForm
+                vitals: vitalsForm,
             });
 
             const newVitalEntry = {
@@ -650,7 +735,7 @@ export default function DoctorSchedule() {
                 sugar: vitalsForm.sugar || '90',
                 temp: vitalsForm.temp || '37',
                 date: new Date().toISOString(),
-                source: 'examination'
+                source: 'examination',
             };
             await push(ref(db, `healthMetrics/${examModal.data.patientId}`), newVitalEntry);
 
@@ -661,31 +746,36 @@ export default function DoctorSchedule() {
                 doctorName: userProfile.fullName,
                 appointmentId: examModal.data.id,
                 amount: 500,
-                service: `كشف: ${examModal.data.type || 'عام'}`,
+                service: isAr ? `كشف: ${examModal.data.type || 'عام'}` : `Consultation: ${examModal.data.type || 'General'}`,
                 date: new Date().toISOString().split('T')[0],
-                status: 'pending'
+                status: 'pending',
             });
 
             await push(ref(db, 'notifications'), {
                 userId: examModal.data.patientId,
-                title: 'تقرير طبي جديد',
-                message: `د. ${userProfile.fullName} قام بإنهاء كشفك وكتابة التقرير والوصفة الطبية.`,
+                title: isAr ? 'تقرير طبي جديد' : 'New Medical Report',
+                message: isAr
+                    ? `د. ${userProfile.fullName} قام بإنهاء كشفك وكتابة التقرير والوصفة الطبية.`
+                    : `Dr. ${userProfile.fullName} completed your consultation and uploaded your clinical report & prescription.`,
                 date: new Date().toISOString(),
                 isRead: false,
-                type: 'report'
+                type: 'report',
             });
 
+            toast.success(isAr ? 'تم إنهاء الكشف وحفظ التقرير بنجاح' : 'Consultation completed and report saved');
             setExamModal({ isOpen: false, data: null });
             setShowHistory(false);
             handleRefresh();
-        } catch (err) { console.error(err); }
+        } catch (err) {
+            console.error(err);
+            toast.error(isAr ? 'تعذر حفظ التقرير' : 'Failed to save report');
+        }
     };
 
-    const filteredAppts = filterMode === 'all' 
-        ? appointments 
+    const filteredAppts = filterMode === 'all'
+        ? appointments
         : appointments.filter(a => a.date === selectedDate);
 
-    // Custom Calendar Logic
     const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
     const getFirstDayOfMonth = (year, month) => new Date(year, month, 1).getDay();
 
@@ -703,56 +793,83 @@ export default function DoctorSchedule() {
         return days;
     };
 
+    const weekdayLabels = isAr
+        ? ['أحد', 'ثين', 'ثلا', 'ربع', 'خميس', 'جمعة', 'سبت']
+        : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
     return (
-        <div className="space-y-8 pb-10 text-right">
-            <div className="flex flex-col md:flex-row-reverse justify-between items-start md:items-center gap-6">
+        <div className="space-y-8 pb-10">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-800 dark:text-white tracking-tight">جدول المواعيد والكشوفات</h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-1 font-medium">إدارة مواعيدك، فلترة الكشوفات، ومتابعة سجل الحالات.</p>
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        {isAr ? 'جدول المواعيد والكشوفات' : 'Appointments & Consultations'}
+                    </h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        {isAr
+                            ? 'إدارة مواعيدك، فلترة الكشوفات، ومتابعة سجل الحالات.'
+                            : 'Manage your daily schedule, run AI-assisted consultations, and issue QR prescriptions.'}
+                    </p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <button onClick={handleRefresh} className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-cyan-700 dark:hover:text-rose-400 hover:border-cyan-200/70 dark:hover:border-rose-900 transition-all shadow-sm">
+
+                <div className="flex items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={handleRefresh}
+                        aria-label={isAr ? 'تحديث' : 'Refresh'}
+                        className="w-11 h-11 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-cyan-700 dark:hover:text-cyan-400 hover:border-cyan-300 dark:hover:border-cyan-800 transition-colors shadow-xs"
+                    >
                         <span className="material-symbols-outlined">refresh</span>
                     </button>
-                    
-                    {/* Custom Premium Date Picker Trigger */}
+
                     <div className="relative">
-                        <button 
+                        <button
+                            type="button"
                             onClick={() => setShowDatePicker(!showDatePicker)}
-                            className="flex items-center gap-3 bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 px-6 py-3 rounded-2xl font-bold text-slate-700 dark:text-white hover:border-cyan-600 transition-all shadow-sm group"
+                            className="h-11 flex items-center gap-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 rounded-xl font-bold text-sm text-slate-700 dark:text-white hover:border-cyan-600 transition-colors shadow-xs tabular-nums"
                         >
-                            <span className="material-symbols-outlined text-cyan-600 group-hover:rotate-12 transition-transform">calendar_month</span>
-                            {filterMode === 'all' ? 'عرض الكل' : selectedDate}
+                            <span className="material-symbols-outlined text-cyan-600 text-xl">calendar_month</span>
+                            {filterMode === 'all' ? (isAr ? 'عرض الكل' : 'All Dates') : selectedDate}
                         </button>
 
                         {showDatePicker && (
-                            <div className="absolute top-full right-0 mt-4 z-[50] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl animate-fade-in w-[320px]">
-                                <div className="flex justify-between items-center mb-6">
+                            <div className="absolute top-full end-0 mt-2 z-[50] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-2xl w-[300px]">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h4 className="font-extrabold text-slate-900 dark:text-white text-sm">
+                                        {viewDate.toLocaleString(isAr ? 'ar-EG' : 'en-US', { month: 'long', year: 'numeric' })}
+                                    </h4>
                                     <div className="flex gap-1">
-                                        <button onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))} className="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 transition-colors">
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1))}
+                                            className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500"
+                                        >
                                             <span className="material-symbols-outlined text-sm">chevron_left</span>
                                         </button>
-                                        <button onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))} className="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 transition-colors">
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewDate(new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1))}
+                                            className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500"
+                                        >
                                             <span className="material-symbols-outlined text-sm">chevron_right</span>
                                         </button>
                                     </div>
-                                    <h4 className="font-black text-slate-800 dark:text-white text-sm">
-                                        {viewDate.toLocaleString('ar-EG', { month: 'long', year: 'numeric' })}
-                                    </h4>
                                 </div>
                                 <div className="grid grid-cols-7 gap-1 mb-4">
-                                    {['أحد', 'ثين', 'ثلا', 'ربع', 'خميس', 'جمعة', 'سبت'].map(d => (
-                                        <div key={d} className="text-center text-[10px] font-black text-slate-300 uppercase py-1">{d}</div>
+                                    {weekdayLabels.map(d => (
+                                        <div key={d} className="text-center text-[10px] font-bold text-slate-400 uppercase py-1">{d}</div>
                                     ))}
                                     {generateCalendarDays().map((d, index) => {
-                                        if (!d) return <div key={`empty-${index}`} className="h-9"></div>;
+                                        if (!d) return <div key={`empty-${index}`} className="h-8" />;
                                         const isSelected = selectedDate === d.dateStr && filterMode === 'daily';
                                         return (
-                                            <button 
+                                            <button
+                                                type="button"
                                                 key={d.dateStr}
                                                 onClick={() => { setSelectedDate(d.dateStr); setFilterMode('daily'); setShowDatePicker(false); }}
-                                                className={`h-9 rounded-xl text-xs font-black transition-all flex items-center justify-center ${
-                                                    isSelected ? 'bg-cyan-700 text-white shadow-lg' : 'hover:bg-cyan-50 dark:hover:bg-rose-900/30 text-slate-600 dark:text-slate-400'
+                                                className={`h-8 rounded-lg text-xs font-bold transition-colors flex items-center justify-center tabular-nums ${
+                                                    isSelected
+                                                        ? 'bg-cyan-700 text-white shadow-xs'
+                                                        : 'hover:bg-cyan-50 dark:hover:bg-cyan-950/40 text-slate-700 dark:text-slate-300'
                                                 }`}
                                             >
                                                 {d.day}
@@ -760,12 +877,14 @@ export default function DoctorSchedule() {
                                         );
                                     })}
                                 </div>
-                                <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                                    <button 
+                                <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <button
+                                        type="button"
                                         onClick={() => { setFilterMode('all'); setShowDatePicker(false); }}
-                                        className="w-full py-3 bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white rounded-xl text-xs font-black hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                                        className="w-full py-2.5 bg-cyan-700 hover:bg-cyan-800 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                                     >
-                                        <span className="material-symbols-outlined text-sm">list_alt</span> عرض كافة المواعيد
+                                        <span className="material-symbols-outlined text-sm">list_alt</span>
+                                        {isAr ? 'عرض كافة المواعيد' : 'Show All Appointments'}
                                     </button>
                                 </div>
                             </div>
@@ -777,10 +896,14 @@ export default function DoctorSchedule() {
             {refillRequests.length > 0 && (
                 <div className="p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-3">
                     <div className="flex items-center justify-between">
-                        <span className="text-xs font-extrabold text-amber-800 dark:text-amber-300">
-                            طلبات تجديد الروشتات بانتظار موافقتك ({refillRequests.length})
-                        </span>
-                        <span className="material-symbols-outlined text-amber-600" aria-hidden="true">autorenew</span>
+                        <div className="flex items-center gap-2">
+                            <span className="material-symbols-outlined text-amber-600" aria-hidden="true">autorenew</span>
+                            <span className="text-xs font-extrabold text-amber-900 dark:text-amber-300">
+                                {isAr
+                                    ? `طلبات تجديد الروشتات بانتظار موافقتك (${refillRequests.length})`
+                                    : `Pending Prescription Refill Requests (${refillRequests.length})`}
+                            </span>
+                        </div>
                     </div>
                     <div className="space-y-2">
                         {refillRequests.map((req) => (
@@ -788,7 +911,7 @@ export default function DoctorSchedule() {
                                 <div>
                                     <p className="text-sm font-bold text-slate-900 dark:text-white">{req.patientName}</p>
                                     <p className="text-xs text-slate-500">
-                                        {(req.medications || []).map((m) => m.name).join('، ') || 'روشتة سابقة'}
+                                        {(req.medications || []).map((m) => m.name).join(', ') || (isAr ? 'روشتة سابقة' : 'Previous prescription')}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -797,14 +920,14 @@ export default function DoctorSchedule() {
                                         onClick={() => handleRefillDecision(req, 'approved')}
                                         className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
                                     >
-                                        موافقة
+                                        {isAr ? 'موافقة' : 'Approve'}
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleRefillDecision(req, 'denied')}
                                         className="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 hover:bg-red-600 hover:text-white text-red-600 dark:text-red-400 text-xs font-bold transition-colors"
                                     >
-                                        رفض
+                                        {isAr ? 'رفض' : 'Decline'}
                                     </button>
                                 </div>
                             </div>
@@ -813,31 +936,52 @@ export default function DoctorSchedule() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                <div className="lg:col-span-1 space-y-6">
-                    <div className="bg-cyan-700 rounded-2xl p-8 text-white shadow-xl shadow-cyan-200/50 dark:shadow-none overflow-hidden relative">
-                        <div className="absolute top-0 left-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -translate-x-1/2 -translate-y-1/2"></div>
-                        <p className="text-cyan-100 font-bold mb-1 relative z-10">إجمالي الحالات المعروضة</p>
-                        <h3 className="text-5xl font-black relative z-10">{filteredAppts.length}</h3>
-                        <div className="mt-8 flex flex-wrap gap-2 relative z-10">
-                            <span className="px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-xl text-[10px] font-black uppercase tracking-tighter">مكتمل: {filteredAppts.filter(a => a.status === 'completed').length}</span>
-                            <span className="px-3 py-1.5 bg-white/20 backdrop-blur-md rounded-xl text-[10px] font-black uppercase tracking-tighter">انتظار: {filteredAppts.filter(a => a.status !== 'completed').length}</span>
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div className="lg:col-span-1 space-y-5">
+                    <div className="bg-gradient-to-br from-cyan-700 to-cyan-900 rounded-2xl p-6 text-white shadow-lg overflow-hidden relative">
+                        <p className="text-cyan-100 text-xs font-bold uppercase tracking-wider mb-1">
+                            {isAr ? 'إجمالي الحالات المعروضة' : 'Total Displayed Cases'}
+                        </p>
+                        <h3 className="text-4xl font-extrabold tabular-nums">{filteredAppts.length}</h3>
+                        <div className="mt-6 flex flex-wrap gap-2">
+                            <span className="px-3 py-1 bg-white/15 rounded-lg text-xs font-bold tabular-nums">
+                                {isAr ? 'مكتمل:' : 'Completed:'} {filteredAppts.filter(a => a.status === 'completed').length}
+                            </span>
+                            <span className="px-3 py-1 bg-white/15 rounded-lg text-xs font-bold tabular-nums">
+                                {isAr ? 'انتظار:' : 'Waiting:'} {filteredAppts.filter(a => a.status !== 'completed').length}
+                            </span>
                         </div>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">
-                        <h4 className="font-black text-slate-800 dark:text-white flex items-center justify-end gap-2 mb-2">
-                            حالة الفلترة
-                            <span className="material-symbols-outlined text-cyan-600">filter_list</span>
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+                        <h4 className="font-extrabold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                            <span className="material-symbols-outlined text-cyan-600 text-lg">filter_list</span>
+                            {isAr ? 'حالة الفلترة' : 'Filter View'}
                         </h4>
                         <div className="space-y-2">
-                            <button onClick={() => setFilterMode('daily')} className={`w-full p-4 rounded-2xl flex items-center justify-between flex-row-reverse border-2 transition-all ${filterMode === 'daily' ? 'border-cyan-600 bg-cyan-50 dark:bg-rose-900/10' : 'border-slate-50 dark:border-slate-800'}`}>
-                                <span className="font-bold text-sm">عرض حسب اليوم</span>
-                                {filterMode === 'daily' && <span className="w-2 h-2 bg-cyan-600 rounded-full animate-pulse"></span>}
+                            <button
+                                type="button"
+                                onClick={() => setFilterMode('daily')}
+                                className={`w-full px-4 py-3 rounded-xl flex items-center justify-between border transition-all text-sm font-bold ${
+                                    filterMode === 'daily'
+                                        ? 'border-cyan-600 bg-cyan-50/70 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300'
+                                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
+                                }`}
+                            >
+                                <span>{isAr ? 'عرض حسب اليوم' : 'Daily View'}</span>
+                                {filterMode === 'daily' && <span className="w-2 h-2 bg-cyan-600 rounded-full" />}
                             </button>
-                            <button onClick={() => setFilterMode('all')} className={`w-full p-4 rounded-2xl flex items-center justify-between flex-row-reverse border-2 transition-all ${filterMode === 'all' ? 'border-cyan-600 bg-cyan-50 dark:bg-rose-900/10' : 'border-slate-50 dark:border-slate-800'}`}>
-                                <span className="font-bold text-sm">عرض كافة السجلات</span>
-                                {filterMode === 'all' && <span className="w-2 h-2 bg-cyan-600 rounded-full animate-pulse"></span>}
+                            <button
+                                type="button"
+                                onClick={() => setFilterMode('all')}
+                                className={`w-full px-4 py-3 rounded-xl flex items-center justify-between border transition-all text-sm font-bold ${
+                                    filterMode === 'all'
+                                        ? 'border-cyan-600 bg-cyan-50/70 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300'
+                                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700'
+                                }`}
+                            >
+                                <span>{isAr ? 'عرض كافة السجلات' : 'All Records'}</span>
+                                {filterMode === 'all' && <span className="w-2 h-2 bg-cyan-600 rounded-full" />}
                             </button>
                         </div>
                     </div>
@@ -845,59 +989,85 @@ export default function DoctorSchedule() {
 
                 <div className="lg:col-span-3 space-y-4">
                     {loading ? (
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-20 text-center border border-slate-100 dark:border-slate-800">
-                            <div className="w-12 h-12 border-4 border-cyan-200/70 dark:border-cyan-800/30 border-t-cyan-700 rounded-full animate-spin mx-auto mb-4"></div>
-                            <p className="font-bold text-slate-400 dark:text-slate-500">جاري مزامنة قاعدة البيانات...</p>
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-16 text-center border border-slate-200 dark:border-slate-800">
+                            <div className="w-10 h-10 border-4 border-cyan-200 dark:border-cyan-900 border-t-cyan-600 rounded-full animate-spin mx-auto mb-3" />
+                            <p className="text-sm font-semibold text-slate-500">
+                                {isAr ? 'جاري مزامنة قاعدة البيانات...' : 'Syncing schedule...'}
+                            </p>
                         </div>
                     ) : filteredAppts.length === 0 ? (
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-20 text-center border-2 border-dashed border-slate-100 dark:border-slate-800">
-                            <span className="material-symbols-outlined text-6xl text-slate-200 dark:text-slate-700 mb-4">event_available</span>
-                            <p className="font-bold text-slate-400 dark:text-slate-500 text-lg">لا توجد سجلات مطابقة لمعايير البحث حالياً</p>
-                            <button onClick={() => setFilterMode('all')} className="mt-6 text-cyan-700 font-black hover:underline">عرض كافة المواعيد السابقة</button>
+                        <div className="bg-white dark:bg-slate-900 rounded-2xl p-16 text-center border-2 border-dashed border-slate-200 dark:border-slate-800">
+                            <span className="material-symbols-outlined text-5xl text-slate-300 dark:text-slate-700 mb-3">event_available</span>
+                            <p className="font-bold text-slate-600 dark:text-slate-400 text-base">
+                                {isAr ? 'لا توجد سجلات مطابقة لمعايير البحث حالياً' : 'No appointments match this filter'}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setFilterMode('all')}
+                                className="mt-4 text-sm text-cyan-700 dark:text-cyan-400 font-bold hover:underline"
+                            >
+                                {isAr ? 'عرض كافة المواعيد السابقة' : 'View all past & upcoming appointments'}
+                            </button>
                         </div>
                     ) : filteredAppts.map(appt => (
-                        <div key={appt.id} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-between group hover:border-cyan-200 dark:hover:border-rose-900 transition-all shadow-sm hover:shadow-md animate-fade-in">
-                            <div className="flex items-center gap-6">
-                                <div className={`w-16 h-16 rounded-xl flex items-center justify-center transition-all ${
-                                    appt.status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 shadow-inner' : 'bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 group-hover:bg-cyan-700 group-hover:text-white'
+                        <div
+                            key={appt.id}
+                            className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-cyan-500/40 transition-all shadow-xs"
+                        >
+                            <div className="flex items-center gap-4">
+                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+                                    appt.status === 'completed'
+                                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-700 dark:text-cyan-400'
                                 }`}>
-                                    <span className="material-symbols-outlined text-3xl">{appt.status === 'completed' ? 'check_circle' : 'person'}</span>
+                                    <span className="material-symbols-outlined text-2xl">
+                                        {appt.status === 'completed' ? 'check_circle' : 'person'}
+                                    </span>
                                 </div>
-                                <div className="text-right">
-                                    <div className="flex items-center gap-2 justify-end mb-1">
-                                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ID: #{appt.id.slice(-6)}</span>
-                                        <h4 className="font-black text-slate-800 dark:text-white text-xl">{appt.patientName}</h4>
+                                <div>
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                        <h4 className="font-extrabold text-slate-900 dark:text-white text-base">{appt.patientName}</h4>
+                                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider tabular-nums">
+                                            #{appt.id.slice(-6).toUpperCase()}
+                                        </span>
                                     </div>
-                                    <div className="flex items-center justify-end gap-3 text-xs font-bold text-slate-400 dark:text-slate-500">
-                                        <span className="flex items-center gap-1"><span dir="ltr">{appt.time}</span> <span className="material-symbols-outlined text-sm">schedule</span></span>
-                                        <span className="flex items-center gap-1"><span>{appt.date}</span> <span className="material-symbols-outlined text-sm">calendar_month</span></span>
+                                    <div className="flex items-center gap-3 text-xs font-semibold text-slate-500 mt-1 tabular-nums">
+                                        <span className="flex items-center gap-1">
+                                            <span className="material-symbols-outlined text-sm">calendar_month</span>
+                                            <span>{appt.date}</span>
+                                        </span>
+                                        <span className="flex items-center gap-1">
+                                            <span className="material-symbols-outlined text-sm">schedule</span>
+                                            <span dir="ltr">{appt.time}</span>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div className="flex items-center gap-2 flex-wrap">
                                 {(appt.visitMode === 'telehealth' || appt.roomId === 'telehealth') && appt.status !== 'completed' && (
                                     <button
                                         type="button"
                                         onClick={() => setVideoAppt(appt)}
-                                        className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+                                        className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
                                     >
                                         <span className="material-symbols-outlined text-base" aria-hidden="true">videocam</span>
-                                        <span>مكالمة فيديو</span>
+                                        <span>{isAr ? 'مكالمة فيديو' : 'Video Call'}</span>
                                     </button>
                                 )}
                                 {appt.status !== 'completed' ? (
-                                    <button 
+                                    <button
+                                        type="button"
                                         onClick={() => handleOpenExam(appt)}
-                                        className="bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white px-6 py-3.5 rounded-xl text-xs font-bold transition-all active:scale-95"
+                                        className="bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-colors"
                                     >
-                                        بدء الكشف الطبي
+                                        {isAr ? 'بدء الكشف الطبي' : 'Start Exam'}
                                     </button>
                                 ) : (
-                                    <div className="flex flex-col items-end gap-1">
-                                        <span className="text-emerald-600 dark:text-emerald-400 font-black text-[10px] px-3 py-1 bg-emerald-50 dark:bg-emerald-900/30 rounded-lg flex items-center gap-1 border border-emerald-100 dark:border-emerald-800/50">
+                                    <div className="flex flex-col items-start sm:items-end gap-1">
+                                        <span className="text-emerald-700 dark:text-emerald-400 font-bold text-[11px] px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/50 rounded-lg flex items-center gap-1 border border-emerald-200/70 dark:border-emerald-900/50">
                                             <span className="material-symbols-outlined text-xs">verified</span>
-                                            مكتمل ومؤرشف
+                                            {isAr ? 'مكتمل ومؤرشف' : 'Completed'}
                                         </span>
                                         <button
                                             type="button"
@@ -912,10 +1082,10 @@ export default function DoctorSchedule() {
                                                     allergies: appt.allergies || appt.intake?.allergies || '',
                                                 })
                                             }
-                                            className="text-[11px] font-bold text-cyan-700 dark:text-cyan-400 hover:underline flex items-center gap-1"
+                                            className="text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:underline flex items-center gap-1"
                                         >
                                             <span className="material-symbols-outlined text-sm" aria-hidden="true">qr_code_2</span>
-                                            تحميل روشتة PDF
+                                            {isAr ? 'تحميل روشتة PDF' : 'Download QR PDF'}
                                         </button>
                                     </div>
                                 )}
@@ -927,28 +1097,34 @@ export default function DoctorSchedule() {
 
             <Modal
                 isOpen={examModal.isOpen}
-                onClose={() => { setExamModal({isOpen:false, data:null}); setShowHistory(false); }}
-                title={`كشف طبي: ${examModal.data?.patientName}`}
+                onClose={() => { setExamModal({ isOpen: false, data: null }); setShowHistory(false); }}
+                title={
+                    isAr
+                        ? `كشف طبي: ${examModal.data?.patientName || ''}`
+                        : `Consultation: ${examModal.data?.patientName || ''}`
+                }
                 maxWidth="max-w-4xl"
-                containerClass="lg:pr-[300px]"
             >
-                <div className="flex flex-col gap-6 text-right">
+                <div className="flex flex-col gap-6">
                     {/* Critical Allergy & Chronic Conditions Banner */}
                     {(examModal.data?.intake?.allergies || examModal.data?.allergies || patientMeta?.allergies || examModal.data?.intake?.chronicConditions || patientMeta?.chronicConditions) && (
-                        <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                            <div className="flex items-start gap-3">
-                                <span className="material-symbols-outlined text-red-600 dark:text-red-400 text-2xl shrink-0" aria-hidden="true">warning</span>
-                                <div>
-                                    <p className="text-xs font-extrabold text-red-700 dark:text-red-300 uppercase tracking-wide">
-                                        تنبيه سريري — حساسية وأمراض مزمنة
-                                    </p>
-                                    <p className="text-sm font-bold text-red-900 dark:text-red-100 mt-0.5">
-                                        الحساسية: {examModal.data?.intake?.allergies || examModal.data?.allergies || patientMeta?.allergies || 'غير مسجلة'}
-                                        {(examModal.data?.intake?.chronicConditions || patientMeta?.chronicConditions) && (
-                                            <> • الأمراض المزمنة: {examModal.data?.intake?.chronicConditions || patientMeta?.chronicConditions}</>
-                                        )}
-                                    </p>
-                                </div>
+                        <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex items-start gap-3">
+                            <span className="material-symbols-outlined text-red-600 dark:text-red-400 text-2xl shrink-0" aria-hidden="true">warning</span>
+                            <div>
+                                <p className="text-xs font-extrabold text-red-700 dark:text-red-300 uppercase tracking-wide">
+                                    {isAr ? 'تنبيه سريري — حساسية وأمراض مزمنة' : 'Clinical Alert — Allergies & Chronic Conditions'}
+                                </p>
+                                <p className="text-sm font-bold text-red-900 dark:text-red-100 mt-0.5">
+                                    {isAr ? 'الحساسية:' : 'Allergies:'}{' '}
+                                    {examModal.data?.intake?.allergies || examModal.data?.allergies || patientMeta?.allergies || (isAr ? 'غير مسجلة' : 'None reported')}
+                                    {(examModal.data?.intake?.chronicConditions || patientMeta?.chronicConditions) && (
+                                        <>
+                                            {' • '}
+                                            {isAr ? 'الأمراض المزمنة:' : 'Chronic:'}{' '}
+                                            {examModal.data?.intake?.chronicConditions || patientMeta?.chronicConditions}
+                                        </>
+                                    )}
+                                </p>
                             </div>
                         </div>
                     )}
@@ -958,7 +1134,9 @@ export default function DoctorSchedule() {
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
                                 <span className="material-symbols-outlined text-cyan-700 dark:text-cyan-400 text-xl" aria-hidden="true">summarize</span>
-                                <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">ملخص ما قبل الزيارة (Intake & AI Brief)</h4>
+                                <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                                    {isAr ? 'ملخص ما قبل الزيارة (Intake & AI Brief)' : 'Pre-Visit Intake & AI Brief'}
+                                </h4>
                             </div>
                             <button
                                 type="button"
@@ -971,23 +1149,35 @@ export default function DoctorSchedule() {
                                 ) : (
                                     <span className="material-symbols-outlined text-base" aria-hidden="true">auto_awesome</span>
                                 )}
-                                <span>توليد ملخص AI قبل الكشف</span>
+                                <span>{isAr ? 'توليد ملخص AI قبل الكشف' : 'Generate Pre-Visit AI Brief'}</span>
                             </button>
                         </div>
 
                         {examModal.data?.intake && (
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                                    <span className="text-slate-400 font-semibold block">الشكوى الرئيسية</span>
-                                    <span className="font-bold text-slate-800 dark:text-slate-100">{examModal.data.intake.chiefComplaint || '-'}</span>
+                                    <span className="text-slate-400 font-semibold block">
+                                        {isAr ? 'الشكوى الرئيسية' : 'Chief Complaint'}
+                                    </span>
+                                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                                        {examModal.data.intake.chiefComplaint || '-'}
+                                    </span>
                                 </div>
                                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                                    <span className="text-slate-400 font-semibold block">الأدوية الحالية</span>
-                                    <span className="font-bold text-slate-800 dark:text-slate-100">{examModal.data.intake.currentMedications || 'لا يوجد'}</span>
+                                    <span className="text-slate-400 font-semibold block">
+                                        {isAr ? 'الأدوية الحالية' : 'Current Medications'}
+                                    </span>
+                                    <span className="font-bold text-slate-800 dark:text-slate-100">
+                                        {examModal.data.intake.currentMedications || (isAr ? 'لا يوجد' : 'None')}
+                                    </span>
                                 </div>
                                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800">
-                                    <span className="text-slate-400 font-semibold block">شدة الأعراض</span>
-                                    <span className="font-extrabold text-cyan-700 dark:text-cyan-400 tabular-nums">{examModal.data.intake.severity || '-'}/10</span>
+                                    <span className="text-slate-400 font-semibold block">
+                                        {isAr ? 'شدة الأعراض' : 'Symptom Severity'}
+                                    </span>
+                                    <span className="font-extrabold text-cyan-700 dark:text-cyan-400 tabular-nums">
+                                        {examModal.data.intake.severity || '-'}/10
+                                    </span>
                                 </div>
                             </div>
                         )}
@@ -1004,20 +1194,22 @@ export default function DoctorSchedule() {
                                 )}
                                 {preVisitBrief.riskFlags?.length > 0 && (
                                     <div className="pt-2 border-t border-red-100 dark:border-red-900/50 text-red-600 dark:text-red-400 font-bold">
-                                        تنبيهات: {preVisitBrief.riskFlags.join(' — ')}
+                                        {isAr ? 'تنبيهات:' : 'Risk Flags:'} {preVisitBrief.riskFlags.join(' — ')}
                                     </div>
                                 )}
                             </div>
                         )}
                     </div>
 
-                    <VitalsStats vitals={vitals} historyCount={history.length} onShowHistory={() => setShowHistory(true)} />
-                    {showHistory && <HistoryPanel history={history} onClose={() => setShowHistory(false)} />}
+                    <VitalsStats vitals={vitals} historyCount={history.length} onShowHistory={() => setShowHistory(true)} isAr={isAr} />
+                    {showHistory && <HistoryPanel history={history} onClose={() => setShowHistory(false)} isAr={isAr} />}
 
                     {/* SOAP Note Template Picker + Voice-to-SOAP Dictation */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">قوالب SOAP الجاهزة:</span>
+                            <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                {isAr ? 'قوالب SOAP الجاهزة:' : 'SOAP Templates:'}
+                            </span>
                             {SOAP_TEMPLATES.map((tpl) => (
                                 <button
                                     key={tpl.id}
@@ -1025,7 +1217,7 @@ export default function DoctorSchedule() {
                                     onClick={() => handleApplySoapTemplate(tpl)}
                                     className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-700 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
                                 >
-                                    + {tpl.labelAr}
+                                    + {isAr ? tpl.labelAr : (tpl.labelEn || tpl.labelAr)}
                                 </button>
                             ))}
                         </div>
@@ -1041,82 +1233,138 @@ export default function DoctorSchedule() {
                             <span className="material-symbols-outlined text-base" aria-hidden="true">
                                 {isDictating ? 'stop_circle' : 'mic'}
                             </span>
-                            <span>{isDictating ? 'إيقاف الإملاء' : 'إملاء صوتي (Voice-to-SOAP)'}</span>
+                            <span>
+                                {isDictating
+                                    ? (isAr ? 'إيقاف الإملاء' : 'Stop Dictation')
+                                    : (isAr ? 'إملاء صوتي (Voice-to-SOAP)' : 'Voice-to-SOAP')}
+                            </span>
                         </button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <DiagnosisSection notes={notes} setNotes={setNotes} />
-                        <VitalsEntry vitalsForm={vitalsForm} setVitalsForm={setVitalsForm} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <DiagnosisSection notes={notes} setNotes={setNotes} isAr={isAr} />
+                        <VitalsEntry vitalsForm={vitalsForm} setVitalsForm={setVitalsForm} isAr={isAr} />
                     </div>
 
-                    {/* Image Analysis (unchanged logic, refined UI) */}
-                    <div className="bg-slate-50 dark:bg-slate-800/50 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-center group relative overflow-hidden">
-                        <input type="file" ref={fileInputRef} accept="image/*" onChange={handleImageUpload} className="absolute inset-0 opacity-0 cursor-pointer z-10" />
+                    {/* Vision AI Image Analysis */}
+                    <div className="bg-slate-50 dark:bg-slate-800/50 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-5 text-center relative overflow-hidden">
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                            className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                        />
                         <div className="relative z-0">
                             {imagePreview ? (
-                                <div className="text-right animate-fade-in">
-                                    <div className="flex items-center justify-between mb-4 flex-row-reverse">
-                                        <h5 className="font-black text-slate-800 dark:text-white flex items-center gap-2">تحليل الأشعة والنتائج المعملية (Vision AI)</h5>
-                                        <button onClick={() => { setImageAnalysis(null); setImagePreview(null); }} className="text-xs font-bold text-rose-500">حذف</button>
+                                <div className="text-start">
+                                    <div className="flex items-center justify-between mb-3">
+                                        <h5 className="font-bold text-sm text-slate-900 dark:text-white">
+                                            {isAr ? 'تحليل الأشعة والنتائج المعملية (Vision AI)' : 'Radiology & Lab Image Analysis (Vision AI)'}
+                                        </h5>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setImageAnalysis(null); setImagePreview(null); }}
+                                            className="text-xs font-bold text-red-500 relative z-20"
+                                        >
+                                            {isAr ? 'حذف' : 'Remove'}
+                                        </button>
                                     </div>
-                                    <div className="mb-4 rounded-2xl overflow-hidden border-2 border-slate-100 dark:border-slate-800 h-48 relative">
-                                        <img src={imagePreview} className="w-full h-full object-cover" />
-                                        {isAnalyzingImage && <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white text-[10px] font-black">جاري التحليل...</div>}
+                                    <div className="mb-3 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-44 relative">
+                                        <img src={imagePreview} alt="Upload preview" className="w-full h-full object-cover" />
+                                        {isAnalyzingImage && (
+                                            <div className="absolute inset-0 bg-slate-950/60 flex items-center justify-center text-white text-xs font-bold">
+                                                {isAr ? 'جاري التحليل...' : 'Analyzing image...'}
+                                            </div>
+                                        )}
                                     </div>
-                                    {imageAnalysis && <p className="text-sm font-bold text-slate-600 dark:text-slate-400">{imageAnalysis.analysis}</p>}
+                                    {imageAnalysis && <p className="text-sm font-medium text-slate-600 dark:text-slate-300">{imageAnalysis.analysis}</p>}
                                 </div>
                             ) : (
-                                <div className="py-4">
-                                    <span className="material-symbols-outlined text-4xl text-slate-300 mb-2">add_photo_alternate</span>
-                                    <p className="text-sm font-black text-slate-400">ارفع صورة للأشعة أو التحاليل (اختياري)</p>
+                                <div className="py-3">
+                                    <span className="material-symbols-outlined text-3xl text-slate-400 mb-1">add_photo_alternate</span>
+                                    <p className="text-xs font-bold text-slate-500">
+                                        {isAr ? 'ارفع صورة للأشعة أو التحاليل للتحليل بالذكاء الاصطناعي (اختياري)' : 'Upload an X-ray or lab scan for Vision AI analysis (optional)'}
+                                    </p>
                                 </div>
                             )}
                         </div>
                     </div>
 
-                    {/* Gemini AI Engine (unchanged logic, refined UI) */}
-                    <div className="bg-slate-900 dark:bg-slate-950 rounded-2xl p-8 text-white shadow-2xl relative overflow-hidden border border-cyan-600/10">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-600/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-                        <div className="flex justify-between items-center mb-8 flex-row-reverse relative z-10">
+                    {/* Gemini Clinical Decision Support */}
+                    <div className="bg-slate-900 dark:bg-slate-950 rounded-2xl p-6 text-white shadow-xl border border-cyan-600/20 space-y-5">
+                        <div className="flex flex-wrap justify-between items-center gap-3">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 bg-cyan-700/20 rounded-2xl flex items-center justify-center border border-cyan-600/20"><span className="material-symbols-outlined text-rose-400 animate-pulse">auto_awesome</span></div>
-                                <div><h4 className="font-black text-lg">NMU Clinic Assistant</h4><p className="text-[10px] text-slate-500 uppercase tracking-widest">Medical Intelligence Suite</p></div>
+                                <div className="w-11 h-11 bg-cyan-500/15 rounded-xl flex items-center justify-center border border-cyan-500/30">
+                                    <span className="material-symbols-outlined text-cyan-400">auto_awesome</span>
+                                </div>
+                                <div>
+                                    <h4 className="font-extrabold text-base">NMU Clinic AI Copilot</h4>
+                                    <p className="text-[11px] text-slate-400">
+                                        {isAr ? 'مساعد القرار السريري واقتراح الروشتات' : 'Clinical Decision Support & Rx Suggestions'}
+                                    </p>
+                                </div>
                             </div>
-                            <button 
-                                onClick={handleAIAnalysis} 
-                                disabled={isAnalyzing || cooldown > 0} 
-                                className="bg-white text-slate-900 px-8 py-3 rounded-xl text-xs font-black hover:bg-cyan-600 hover:text-white transition-all disabled:opacity-50"
+                            <button
+                                type="button"
+                                onClick={handleAIAnalysis}
+                                disabled={isAnalyzing || cooldown > 0}
+                                className="bg-white text-slate-900 px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-cyan-500 hover:text-white transition-colors disabled:opacity-50"
                             >
-                                {isAnalyzing ? 'جاري التحليل...' : cooldown > 0 ? `متاح بعد ${cooldown}ث` : 'تحليل الحالة'}
+                                {isAnalyzing
+                                    ? (isAr ? 'جاري التحليل...' : 'Analyzing...')
+                                    : cooldown > 0
+                                        ? (isAr ? `متاح بعد ${cooldown}ث` : `Retry in ${cooldown}s`)
+                                        : (isAr ? 'تحليل الحالة' : 'Analyze Case')}
                             </button>
                         </div>
+
                         {aiResult && aiResult._error === 'rate_limit' && (
-                            <div className="bg-white/5 p-8 rounded-3xl border border-white/10 text-center animate-shake relative z-10">
-                                <span className="material-symbols-outlined text-4xl text-cyan-600 mb-4">hourglass_empty</span>
-                                <h4 className="font-black text-cyan-600 mb-2">عذراً، ضغط كبير على المساعد</h4>
-                                <p className="text-sm font-bold text-slate-400">لقد تجاوزنا عدد الطلبات المسموح بها حالياً. يرجى الانتظار دقيقة واحدة.</p>
+                            <div className="bg-white/5 p-5 rounded-xl border border-white/10 text-center">
+                                <span className="material-symbols-outlined text-3xl text-amber-400 mb-2">hourglass_empty</span>
+                                <h4 className="font-bold text-amber-300 text-sm mb-1">
+                                    {isAr ? 'عذراً، ضغط كبير على المساعد' : 'AI Rate Limit Reached'}
+                                </h4>
+                                <p className="text-xs text-slate-400">
+                                    {isAr ? 'يرجى الانتظار دقيقة واحدة ثم المحاولة مرة أخرى.' : 'Please wait one minute and try again.'}
+                                </p>
                             </div>
                         )}
+
                         {aiResult && !aiResult._error && (
-                            <div className="space-y-6 animate-fade-in relative z-10 text-right">
-                                <div className="bg-white/5 p-6 rounded-3xl border border-white/5"><p className="text-base font-bold leading-relaxed">{aiResult.summary}</p></div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="bg-emerald-500/5 border border-emerald-500/10 p-6 rounded-3xl">
-                                        <div className="flex justify-between items-center mb-4 flex-row-reverse"><h5 className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">الأدوية المقترحة</h5><button onClick={applyAISuggestions} className="bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-black">تطبيق الكل</button></div>
-                                        <div className="space-y-3">
+                            <div className="space-y-4">
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/10">
+                                    <p className="text-sm font-medium leading-relaxed text-slate-100">{aiResult.summary}</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl">
+                                        <div className="flex justify-between items-center mb-3">
+                                            <h5 className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
+                                                {isAr ? 'الأدوية المقترحة' : 'Suggested Medications'}
+                                            </h5>
+                                            <button
+                                                type="button"
+                                                onClick={applyAISuggestions}
+                                                className="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold"
+                                            >
+                                                {isAr ? 'تطبيق الكل' : 'Apply All'}
+                                            </button>
+                                        </div>
+                                        <div className="space-y-2.5">
                                             {aiResult.suggestions?.map((s, i) => (
-                                                <div key={i} className="p-3 bg-white/5 rounded-2xl border border-white/5 flex flex-col gap-1 relative group/med">
-                                                    <div className="flex justify-between items-center flex-row-reverse">
-                                                        <div className="flex items-center gap-2 flex-row-reverse">
-                                                            <span 
-                                                                className="font-black text-sm text-white cursor-pointer hover:text-rose-400 transition-colors flex items-center gap-2"
-                                                                onClick={() => handleShowDrugInfo(s.name, s.type || "عام")}
+                                                <div key={i} className="p-3 bg-white/5 rounded-xl border border-white/10 flex flex-col gap-1">
+                                                    <div className="flex justify-between items-center gap-2">
+                                                        <div className="flex items-center gap-2">
+                                                            <button
+                                                                type="button"
+                                                                className="font-bold text-sm text-white hover:text-cyan-400 transition-colors flex items-center gap-1"
+                                                                onClick={() => handleShowDrugInfo(s.name, s.type || 'General')}
                                                             >
                                                                 {s.name}
-                                                                <span className="material-symbols-outlined text-[12px] opacity-0 group-hover/med:opacity-100 transition-opacity">info</span>
-                                                            </span>
-                                                            <button 
+                                                                <span className="material-symbols-outlined text-xs opacity-60">info</span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
                                                                 onClick={async () => {
                                                                     if (swappingIdx === `ai-${i}`) return;
                                                                     setSwappingIdx(`ai-${i}`);
@@ -1126,36 +1374,60 @@ export default function DoctorSchedule() {
                                                                         const newSug = [...aiResult.suggestions];
                                                                         newSug[i] = { ...newSug[i], name: alt.name, dose: alt.dose || newSug[i].dose };
                                                                         setAiResult({ ...aiResult, suggestions: newSug });
-                                                                        toast.success(`تم استبدال الدواء بـ ${alt.name}`);
+                                                                        toast.success(isAr ? `تم استبدال الدواء بـ ${alt.name}` : `Swapped to ${alt.name}`);
                                                                     } else {
-                                                                        toast.error("لم يتم العثور على بديل مختلف حالياً");
+                                                                        toast.error(isAr ? 'لم يتم العثور على بديل مختلف حالياً' : 'No alternative found right now');
                                                                     }
                                                                     setSwappingIdx(null);
                                                                 }}
-                                                                className={`w-6 h-6 rounded-md bg-white/10 text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/20 transition-all flex items-center justify-center ${swappingIdx === `ai-${i}` ? 'animate-spin text-emerald-400' : ''}`}
-                                                                title="تبديل ببديل تجاري مصري"
+                                                                className={`w-6 h-6 rounded-md bg-white/10 text-slate-300 hover:text-emerald-400 flex items-center justify-center ${swappingIdx === `ai-${i}` ? 'animate-spin text-emerald-400' : ''}`}
+                                                                title={isAr ? 'تبديل ببديل متاح' : 'Swap with alternative'}
                                                             >
-                                                                <span className="material-symbols-outlined text-[14px]">sync</span>
+                                                                <span className="material-symbols-outlined text-sm">sync</span>
                                                             </button>
                                                         </div>
-                                                        {s.inStock ? <span className="text-[8px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded">متوفر</span> : <span className="text-[8px] bg-rose-500/20 text-rose-400 px-1.5 py-0.5 rounded">غير متوفر</span>}
+                                                        {s.inStock ? (
+                                                            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-bold">
+                                                                {isAr ? 'متوفر' : 'In Stock'}
+                                                            </span>
+                                                        ) : (
+                                                            <span className="text-[10px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded font-bold">
+                                                                {isAr ? 'غير متوفر' : 'Out of Stock'}
+                                                            </span>
+                                                        )}
                                                     </div>
-                                                    <p className="text-[10px] text-slate-400 pr-2">{s.dose} - {s.freq}</p>
+                                                    <p className="text-[11px] text-slate-400">{s.dose} — {s.freq}</p>
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="bg-cyan-600/5 border border-cyan-600/10 p-6 rounded-3xl">
-                                        <h5 className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-4">تنبيهات AI</h5>
-                                        <ul className="space-y-2">{aiResult.warnings?.map((w, i) => <li key={i} className="text-xs font-bold text-slate-400 leading-relaxed">• {w}</li>)}</ul>
+                                    <div className="bg-cyan-500/10 border border-cyan-500/20 p-4 rounded-xl">
+                                        <h5 className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-3">
+                                            {isAr ? 'تنبيهات AI' : 'Clinical Cautions'}
+                                        </h5>
+                                        <ul className="space-y-1.5">
+                                            {aiResult.warnings?.map((w, i) => (
+                                                <li key={i} className="text-xs font-medium text-slate-300 leading-relaxed">• {w}</li>
+                                            ))}
+                                        </ul>
                                     </div>
                                 </div>
                             </div>
                         )}
                     </div>
 
-                    <PrescriptionSection prescription={prescription} setPrescription={setPrescription} userProfile={userProfile} onCheckInteractions={handleInteractionCheck} isChecking={isCheckingInteractions} interactionData={interactionData} swappingIdx={swappingIdx} setSwappingIdx={setSwappingIdx} />
-                    
+                    <PrescriptionSection
+                        prescription={prescription}
+                        setPrescription={setPrescription}
+                        userProfile={userProfile}
+                        onCheckInteractions={handleInteractionCheck}
+                        isChecking={isCheckingInteractions}
+                        interactionData={interactionData}
+                        swappingIdx={swappingIdx}
+                        setSwappingIdx={setSwappingIdx}
+                        isAr={isAr}
+                    />
+
                     <div className="flex flex-col sm:flex-row gap-3">
                         <button
                             type="button"
@@ -1170,12 +1442,18 @@ export default function DoctorSchedule() {
                                     allergies: examModal.data?.intake?.allergies || patientMeta?.allergies || '',
                                 })
                             }
-                            className="sm:w-56 py-4 px-5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                            className="sm:w-56 py-3.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                         >
                             <span className="material-symbols-outlined text-lg" aria-hidden="true">qr_code_2</span>
-                            <span>تحميل روشتة PDF (QR)</span>
+                            <span>{isAr ? 'تحميل روشتة PDF (QR)' : 'Download QR PDF'}</span>
                         </button>
-                        <button onClick={handleFinishExam} className="flex-1 py-4 bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white rounded-2xl font-extrabold text-base transition-all shadow-lg">إنهاء الكشف وحفظ التقرير</button>
+                        <button
+                            type="button"
+                            onClick={handleFinishExam}
+                            className="flex-1 py-3.5 bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white rounded-xl font-extrabold text-sm transition-colors shadow-sm"
+                        >
+                            {isAr ? 'إنهاء الكشف وحفظ التقرير' : 'Complete Exam & Save Report'}
+                        </button>
                     </div>
                 </div>
             </Modal>
@@ -1184,95 +1462,130 @@ export default function DoctorSchedule() {
             <Modal
                 isOpen={drugInfoModal.isOpen}
                 onClose={() => setDrugInfoModal({ isOpen: false, data: null, drugName: '' })}
-                title={`تفاصيل الدواء: ${drugInfoModal.drugName}`}
+                title={isAr ? `تفاصيل الدواء: ${drugInfoModal.drugName}` : `Medication Details: ${drugInfoModal.drugName}`}
                 maxWidth="max-w-2xl"
             >
                 {isLoadingDrugInfo ? (
-                    <div className="py-20 text-center">
-                        <div className="w-12 h-12 border-4 border-cyan-200/70 border-t-cyan-700 rounded-full animate-spin mx-auto mb-4"></div>
-                        <p className="font-bold text-slate-400">جاري جلب تفاصيل الدواء من قاعدة البيانات...</p>
+                    <div className="py-16 text-center">
+                        <div className="w-10 h-10 border-4 border-cyan-200 border-t-cyan-700 rounded-full animate-spin mx-auto mb-3" />
+                        <p className="text-sm font-semibold text-slate-500">
+                            {isAr ? 'جاري جلب تفاصيل الدواء...' : 'Fetching pharmacology details...'}
+                        </p>
                     </div>
                 ) : drugInfoModal.data ? (
-                    <div className="space-y-8 text-right">
-                        {/* 1. البيانات الأساسية */}
-                        <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-100 dark:border-slate-700">
-                            <h5 className="font-black text-slate-800 dark:text-white mb-4 flex items-center justify-end gap-2">
-                                البيانات الأساسية
-                                <span className="material-symbols-outlined text-blue-500">database</span>
+                    <div className="space-y-5">
+                        <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-700">
+                            <h5 className="font-extrabold text-sm text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                                <span className="material-symbols-outlined text-blue-500 text-lg">database</span>
+                                {isAr ? 'البيانات الأساسية' : 'Basic Information'}
                             </h5>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-50 dark:border-slate-800">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase block mb-1">الاسم العلمي</span>
-                                    <p className="font-bold text-slate-700 dark:text-slate-300">{drugInfoModal.data.genericName || 'غير متوفر'}</p>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                                        {isAr ? 'الاسم العلمي' : 'Generic Name'}
+                                    </span>
+                                    <p className="font-bold text-xs text-slate-800 dark:text-slate-200">
+                                        {drugInfoModal.data.genericName || (isAr ? 'غير متوفر' : 'N/A')}
+                                    </p>
                                 </div>
-                                <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-50 dark:border-slate-800">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase block mb-1">الاسم التجاري</span>
-                                    <p className="font-bold text-slate-700 dark:text-slate-300">{drugInfoModal.data.brandName || 'غير متوفر'}</p>
+                                <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                                        {isAr ? 'الاسم التجاري' : 'Brand Name'}
+                                    </span>
+                                    <p className="font-bold text-xs text-slate-800 dark:text-slate-200">
+                                        {drugInfoModal.data.brandName || (isAr ? 'غير متوفر' : 'N/A')}
+                                    </p>
                                 </div>
-                                <div className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-50 dark:border-slate-800">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase block mb-1">الفئة الدوائية</span>
-                                    <p className="font-bold text-slate-700 dark:text-slate-300">{drugInfoModal.data.drugClass || 'غير متوفر'}</p>
+                                <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                    <span className="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">
+                                        {isAr ? 'الفئة الدوائية' : 'Drug Class'}
+                                    </span>
+                                    <p className="font-bold text-xs text-slate-800 dark:text-slate-200">
+                                        {drugInfoModal.data.drugClass || (isAr ? 'غير متوفر' : 'N/A')}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* 2. بيانات الاستخدام */}
-                        <div className="bg-emerald-50/50 dark:bg-emerald-900/10 rounded-2xl p-6 border border-emerald-100 dark:border-emerald-900/30">
-                            <h5 className="font-black text-emerald-800 dark:text-emerald-400 mb-4 flex items-center justify-end gap-2">
-                                بيانات الاستخدام
-                                <span className="material-symbols-outlined">medical_information</span>
+                        <div className="bg-emerald-50/60 dark:bg-emerald-950/20 rounded-2xl p-5 border border-emerald-200/70 dark:border-emerald-900/40 space-y-3">
+                            <h5 className="font-extrabold text-sm text-emerald-800 dark:text-emerald-400 flex items-center gap-2">
+                                <span className="material-symbols-outlined text-lg">medical_information</span>
+                                {isAr ? 'بيانات الاستخدام' : 'Clinical Usage'}
                             </h5>
-                            <div className="space-y-4">
-                                <div className="p-4 bg-white/60 dark:bg-slate-900/60 rounded-2xl">
-                                    <span className="text-[10px] font-black text-emerald-600 uppercase block mb-1">دواعي الاستعمال</span>
-                                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 leading-relaxed">{drugInfoModal.data.indications || 'غير متوفر'}</p>
+                            <div className="p-3.5 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                                <span className="text-[10px] font-bold text-emerald-600 uppercase block mb-0.5">
+                                    {isAr ? 'دواعي الاستعمال' : 'Indications'}
+                                </span>
+                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    {drugInfoModal.data.indications || (isAr ? 'غير متوفر' : 'N/A')}
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="p-3.5 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                                    <span className="text-[10px] font-bold text-emerald-600 uppercase block mb-0.5">
+                                        {isAr ? 'الجرعة' : 'Dosage'}
+                                    </span>
+                                    <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                        {drugInfoModal.data.dosage || (isAr ? 'غير متوفر' : 'N/A')}
+                                    </p>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="p-4 bg-white/60 dark:bg-slate-900/60 rounded-2xl">
-                                        <span className="text-[10px] font-black text-emerald-600 uppercase block mb-1">الجرعة</span>
-                                        <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{drugInfoModal.data.dosage || 'غير متوفر'}</p>
-                                    </div>
-                                    <div className="p-4 bg-white/60 dark:bg-slate-900/60 rounded-2xl">
-                                        <span className="text-[10px] font-black text-emerald-600 uppercase block mb-1">طريقة الإعطاء</span>
-                                        <p className="text-sm font-bold text-slate-700 dark:text-slate-300">{drugInfoModal.data.route || 'غير متوفر'}</p>
-                                    </div>
+                                <div className="p-3.5 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                                    <span className="text-[10px] font-bold text-emerald-600 uppercase block mb-0.5">
+                                        {isAr ? 'طريقة الإعطاء' : 'Route'}
+                                    </span>
+                                    <p className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                                        {drugInfoModal.data.route || (isAr ? 'غير متوفر' : 'N/A')}
+                                    </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* 3. القيود والمخاطر */}
-                        <div className="bg-cyan-50/50 dark:bg-rose-900/10 rounded-2xl p-6 border border-cyan-200/70 dark:border-cyan-800/30">
-                            <h5 className="font-black text-rose-800 dark:text-cyan-400 mb-4 flex items-center justify-end gap-2">
-                                القيود والمخاطر
-                                <span className="material-symbols-outlined">warning</span>
+                        <div className="bg-red-50/60 dark:bg-red-950/20 rounded-2xl p-5 border border-red-200/70 dark:border-red-900/40 space-y-3">
+                            <h5 className="font-extrabold text-sm text-red-700 dark:text-red-400 flex items-center gap-2">
+                                <span className="material-symbols-outlined text-lg">warning</span>
+                                {isAr ? 'القيود والمخاطر' : 'Safety & Contraindications'}
                             </h5>
-                            <div className="space-y-4">
-                                <div className="p-4 bg-white/60 dark:bg-slate-900/60 rounded-2xl">
-                                    <span className="text-[10px] font-black text-cyan-700 uppercase block mb-1">موانع الاستعمال</span>
-                                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 leading-relaxed">{drugInfoModal.data.contraindications || 'غير متوفر'}</p>
-                                </div>
-                                <div className="p-4 bg-white/60 dark:bg-slate-900/60 rounded-2xl">
-                                    <span className="text-[10px] font-black text-cyan-700 uppercase block mb-1">الآثار الجانبية</span>
-                                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 leading-relaxed">{drugInfoModal.data.sideEffects || 'غير متوفر'}</p>
-                                </div>
-                                <div className="p-4 bg-white/60 dark:bg-slate-900/60 rounded-2xl">
-                                    <span className="text-[10px] font-black text-cyan-700 uppercase block mb-1">التداخلات الدوائية</span>
-                                    <p className="text-sm font-bold text-slate-700 dark:text-slate-300 leading-relaxed">{drugInfoModal.data.interactions || 'غير متوفر'}</p>
-                                </div>
+                            <div className="p-3.5 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                                <span className="text-[10px] font-bold text-red-600 uppercase block mb-0.5">
+                                    {isAr ? 'موانع الاستعمال' : 'Contraindications'}
+                                </span>
+                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    {drugInfoModal.data.contraindications || (isAr ? 'غير متوفر' : 'N/A')}
+                                </p>
+                            </div>
+                            <div className="p-3.5 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                                <span className="text-[10px] font-bold text-red-600 uppercase block mb-0.5">
+                                    {isAr ? 'الآثار الجانبية' : 'Side Effects'}
+                                </span>
+                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    {drugInfoModal.data.sideEffects || (isAr ? 'غير متوفر' : 'N/A')}
+                                </p>
+                            </div>
+                            <div className="p-3.5 bg-white/80 dark:bg-slate-900/70 rounded-xl">
+                                <span className="text-[10px] font-bold text-red-600 uppercase block mb-0.5">
+                                    {isAr ? 'التداخلات الدوائية' : 'Drug Interactions'}
+                                </span>
+                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300 leading-relaxed">
+                                    {drugInfoModal.data.interactions || (isAr ? 'غير متوفر' : 'N/A')}
+                                </p>
                             </div>
                         </div>
 
-                        <button 
+                        <button
+                            type="button"
                             onClick={() => setDrugInfoModal({ isOpen: false, data: null, drugName: '' })}
-                            className="w-full py-4 bg-slate-900 dark:bg-slate-800 text-white rounded-2xl font-black hover:opacity-90 transition-all"
+                            className="w-full py-3 bg-slate-900 dark:bg-slate-800 text-white rounded-xl font-bold text-sm hover:opacity-90 transition-opacity"
                         >
-                            إغلاق التفاصيل
+                            {isAr ? 'إغلاق التفاصيل' : 'Close Details'}
                         </button>
                     </div>
                 ) : (
-                    <div className="py-20 text-center opacity-50 font-bold">عذراً، لم نتمكن من العثور على معلومات لهذا الدواء.</div>
+                    <div className="py-16 text-center text-sm text-slate-400 font-semibold">
+                        {isAr ? 'عذراً، لم نتمكن من العثور على معلومات لهذا الدواء.' : 'Unable to find pharmacology details for this medication.'}
+                    </div>
                 )}
             </Modal>
+
             <TelehealthModal
                 isOpen={Boolean(videoAppt)}
                 onClose={() => setVideoAppt(null)}
