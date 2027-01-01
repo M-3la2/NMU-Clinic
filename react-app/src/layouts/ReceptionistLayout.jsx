@@ -40,7 +40,7 @@ export default function ReceptionistLayout() {
                 setIsOpen={setSidebarOpen}
             />
 
-            <div className="flex-1 lg:ms-[252px] min-w-0 flex flex-col min-h-screen">
+            <div className="flex-1 lg:ms-[264px] min-w-0 flex flex-col min-h-screen">
                 <TopHeader
                     onOpenSidebar={() => setSidebarOpen(true)}
                     navItems={navItems}

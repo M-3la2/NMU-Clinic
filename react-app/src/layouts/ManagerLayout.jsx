@@ -21,18 +21,26 @@ export default function ManagerLayout() {
         }
     };
 
+    // Exact 10 sections matching the CareSync Clinic sidebar structure
     const navItems = [
-        { name: t('dashboard'), icon: 'home', path: '/manager/dashboard' },
-        { name: t('appointments'), icon: 'calendar_month', path: '/manager/appointments' },
-        { name: t('patients'), icon: 'groups', path: '/manager/patients' },
-        { name: t('doctors'), icon: 'stethoscope', path: '/manager/doctors' },
-        { name: t('orders'), icon: 'medication', path: '/manager/orders' },
-        { name: t('stock'), icon: 'inventory_2', path: '/manager/inventory' },
-        { name: t('reports'), icon: 'analytics', path: '/manager/reports' },
-        { name: t('add_user'), icon: 'person_add', path: '/manager/add-user' },
-        { name: t('audit_log'), icon: 'policy', path: '/manager/audit-log' },
-        { name: t('waiting_display'), icon: 'tv', path: '/display' },
-        { name: t('settings'), icon: 'settings', path: '/manager/settings' },
+        { name: isAr ? 'لوحة التحكم' : 'Dashboard', icon: 'home', path: '/manager/dashboard' },
+        { name: isAr ? 'المواعيد' : 'Appointments', icon: 'calendar_today', path: '/manager/appointments' },
+        { name: isAr ? 'دليل المرضى' : 'Patients Directory', icon: 'groups', path: '/manager/patients' },
+        { name: isAr ? 'السجلات الصحية (EHR)' : 'Electronic Health Records (EHR)', icon: 'ecg_heart', path: '/manager/records' },
+        { name: isAr ? 'جداول الأطباء' : 'Doctor Schedules', icon: 'edit_calendar', path: '/manager/doctors' },
+        { name: isAr ? 'الروشتات والصيدلية' : 'Prescriptions & Pharmacy', icon: 'medication', path: '/manager/orders' },
+        { name: isAr ? 'الفواتير والمدفوعات' : 'Billing & Invoices', icon: 'receipt_long', path: '/manager/reports' },
+        { name: isAr ? 'نتائج التحاليل' : 'Lab Results', icon: 'science', path: '/manager/labs' },
+        { name: isAr ? 'التحليلات' : 'Analytics', icon: 'monitoring', path: '/manager/analytics' },
+        { name: isAr ? 'الإعدادات' : 'Settings', icon: 'settings', path: '/manager/settings' },
+    ];
+
+    const quickSearchItems = [
+        ...navItems,
+        { name: isAr ? 'إدارة المخزون' : 'Inventory', icon: 'inventory_2', path: '/manager/inventory' },
+        { name: isAr ? 'إضافة مستخدم' : 'Add User', icon: 'person_add', path: '/manager/add-user' },
+        { name: isAr ? 'سجل الأمان' : 'Audit Log', icon: 'policy', path: '/manager/audit-log' },
+        { name: isAr ? 'شاشة قاعة الانتظار' : 'Waiting Room TV', icon: 'tv', path: '/display' },
     ];
 
     return (
@@ -45,12 +53,13 @@ export default function ManagerLayout() {
                 handleLogout={handleLogout}
                 isOpen={sidebarOpen}
                 setIsOpen={setSidebarOpen}
+                profilePath="/manager/settings"
             />
 
-            <div className="flex-1 lg:ms-[252px] min-w-0 flex flex-col min-h-screen">
+            <div className="flex-1 lg:ms-[264px] min-w-0 flex flex-col min-h-screen">
                 <TopHeader
                     onOpenSidebar={() => setSidebarOpen(true)}
-                    navItems={navItems}
+                    navItems={quickSearchItems}
                     ctaLabel={isAr ? 'موعد جديد' : 'New Appointment'}
                     ctaPath="/manager/appointments"
                 />

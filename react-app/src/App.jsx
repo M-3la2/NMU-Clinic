@@ -44,7 +44,7 @@ const PatientProfile = lazy(() => import('./pages/patient/PatientProfile'));
 function RouteLoader() {
     return (
         <div className="min-h-[60vh] flex items-center justify-center">
-            <span className="w-7 h-7 border-2 border-cyan-600/30 border-t-cyan-600 rounded-full animate-spin" />
+            <span className="w-7 h-7 border-2 border-[#2E7EB8]/30 border-t-[#2E7EB8] rounded-full animate-spin" />
         </div>
     );
 }
@@ -64,7 +64,7 @@ function AppRoutes() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/display" element={<WaitingRoomDisplay />} />
 
-                {/* Doctor Routes */}
+                {/* Doctor Routes — all 10 CareSync sections + messages & profile */}
                 <Route
                     path="/doctor"
                     element={
@@ -78,13 +78,17 @@ function AppRoutes() {
                     <Route path="schedule" element={<DoctorSchedule />} />
                     <Route path="patients" element={<DoctorPatients />} />
                     <Route path="records" element={<DoctorRecords />} />
+                    <Route path="calendar" element={<ManagerAppointments />} />
+                    <Route path="pharmacy" element={<ManagerOrders />} />
+                    <Route path="billing" element={<ManagerReports />} />
                     <Route path="labs" element={<LabVaultPage />} />
+                    <Route path="analytics" element={<ManagerReports />} />
                     <Route path="messages" element={<MessagesPage />} />
                     <Route path="profile" element={<DoctorProfile />} />
                     <Route path="settings" element={<DoctorSettings />} />
                 </Route>
 
-                {/* Manager Routes */}
+                {/* Manager Routes — all 10 CareSync sections + inventory, add-user, audit-log */}
                 <Route
                     path="/manager"
                     element={
@@ -95,13 +99,16 @@ function AppRoutes() {
                 >
                     <Route index element={<Navigate to="dashboard" replace />} />
                     <Route path="dashboard" element={<ManagerDashboard />} />
-                    <Route path="doctors" element={<ManagerDoctors />} />
-                    <Route path="patients" element={<ManagerPatients />} />
                     <Route path="appointments" element={<ManagerAppointments />} />
+                    <Route path="patients" element={<ManagerPatients />} />
+                    <Route path="records" element={<DoctorRecords />} />
+                    <Route path="doctors" element={<ManagerDoctors />} />
+                    <Route path="orders" element={<ManagerOrders />} />
                     <Route path="inventory" element={<ManagerInventory />} />
                     <Route path="reports" element={<ManagerReports />} />
+                    <Route path="labs" element={<LabVaultPage />} />
+                    <Route path="analytics" element={<ManagerReports />} />
                     <Route path="add-user" element={<ManagerAddUser />} />
-                    <Route path="orders" element={<ManagerOrders />} />
                     <Route path="audit-log" element={<ManagerAuditLog />} />
                     <Route path="settings" element={<ManagerSettings />} />
                 </Route>

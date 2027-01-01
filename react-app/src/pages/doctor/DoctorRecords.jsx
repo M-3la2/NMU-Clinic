@@ -8,7 +8,7 @@ import AISearch from '../../components/AISearch';
 import { Card, Button, EmptyState, Skeleton } from '../../components/ui';
 
 export default function DoctorRecords() {
-    const { currentUser } = useAuth();
+    const { currentUser, userRole } = useAuth();
     const { language } = useLanguage();
     const isAr = language === 'ar';
 
@@ -25,7 +25,11 @@ export default function DoctorRecords() {
                 if (snapshot.exists()) {
                     snapshot.forEach(child => {
                         const data = child.val();
-                        if (data.doctorId === currentUser.uid && data.status === 'completed') {
+                        const isVisible =
+                            userRole === 'manager'
+                                ? data.status === 'completed'
+                                : data.doctorId === currentUser.uid && data.status === 'completed';
+                        if (isVisible) {
                             results.push({ id: child.key, ...data });
                         }
                     });
@@ -38,7 +42,7 @@ export default function DoctorRecords() {
             }
         };
         fetchRecords();
-    }, [currentUser]);
+    }, [currentUser, userRole]);
 
     return (
         <div className="space-y-8 pb-10">

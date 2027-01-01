@@ -21,15 +21,24 @@ export default function DoctorLayout() {
         }
     };
 
+    // Exact 10 sections matching the CareSync Clinic sidebar structure
     const navItems = [
-        { name: t('dashboard'), icon: 'home', path: '/doctor/dashboard' },
-        { name: t('appointments'), icon: 'calendar_month', path: '/doctor/schedule' },
-        { name: t('patients'), icon: 'groups', path: '/doctor/patients' },
-        { name: isAr ? 'السجلات الصحية (EHR)' : 'Electronic Health Records', icon: 'medical_information', path: '/doctor/records' },
-        { name: t('lab_vault'), icon: 'biotech', path: '/doctor/labs' },
-        { name: t('messages'), icon: 'forum', path: '/doctor/messages' },
-        { name: t('profile'), icon: 'person', path: '/doctor/profile' },
-        { name: t('settings'), icon: 'settings', path: '/doctor/settings' },
+        { name: isAr ? 'لوحة التحكم' : 'Dashboard', icon: 'home', path: '/doctor/dashboard' },
+        { name: isAr ? 'المواعيد' : 'Appointments', icon: 'calendar_today', path: '/doctor/schedule' },
+        { name: isAr ? 'دليل المرضى' : 'Patients Directory', icon: 'groups', path: '/doctor/patients' },
+        { name: isAr ? 'السجلات الصحية (EHR)' : 'Electronic Health Records (EHR)', icon: 'ecg_heart', path: '/doctor/records' },
+        { name: isAr ? 'جداول الأطباء' : 'Doctor Schedules', icon: 'edit_calendar', path: '/doctor/calendar' },
+        { name: isAr ? 'الروشتات والصيدلية' : 'Prescriptions & Pharmacy', icon: 'medication', path: '/doctor/pharmacy' },
+        { name: isAr ? 'الفواتير والمدفوعات' : 'Billing & Invoices', icon: 'receipt_long', path: '/doctor/billing' },
+        { name: isAr ? 'نتائج التحاليل' : 'Lab Results', icon: 'science', path: '/doctor/labs' },
+        { name: isAr ? 'التحليلات' : 'Analytics', icon: 'monitoring', path: '/doctor/analytics' },
+        { name: isAr ? 'الإعدادات' : 'Settings', icon: 'settings', path: '/doctor/settings' },
+    ];
+
+    const quickSearchItems = [
+        ...navItems,
+        { name: isAr ? 'الرسائل السريرية' : 'Messages', icon: 'forum', path: '/doctor/messages' },
+        { name: isAr ? 'الملف الشخصي' : 'Doctor Profile', icon: 'person', path: '/doctor/profile' },
     ];
 
     return (
@@ -42,14 +51,15 @@ export default function DoctorLayout() {
                 handleLogout={handleLogout}
                 isOpen={sidebarOpen}
                 setIsOpen={setSidebarOpen}
+                profilePath="/doctor/profile"
             />
 
-            <div className="flex-1 lg:ms-[252px] min-w-0 flex flex-col min-h-screen">
+            <div className="flex-1 lg:ms-[264px] min-w-0 flex flex-col min-h-screen">
                 <TopHeader
                     onOpenSidebar={() => setSidebarOpen(true)}
-                    navItems={navItems}
+                    navItems={quickSearchItems}
                     ctaLabel={isAr ? 'موعد جديد' : 'New Appointment'}
-                    ctaPath="/doctor/patients"
+                    ctaPath="/doctor/calendar"
                 />
 
                 <main className="flex-1 p-4 sm:p-6 max-w-[1480px] w-full mx-auto animate-fade-in">

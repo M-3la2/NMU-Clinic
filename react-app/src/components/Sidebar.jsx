@@ -1,10 +1,11 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 
-export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile, handleLogout, isOpen, setIsOpen }) {
+export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile, handleLogout, isOpen, setIsOpen, profilePath }) {
     const { language, t } = useLanguage();
     const isRTL = language === 'ar';
+    const navigate = useNavigate();
 
     const displayName =
         !isRTL && userProfile?.fullName === 'مدير النظام'
@@ -31,7 +32,7 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
 
             <aside
                 aria-label={roleTitle}
-                className={`fixed top-0 bottom-0 ${isRTL ? 'right-0 border-l' : 'left-0 border-r'} w-[252px] bg-white dark:bg-[#0f172a] border-[#E6ECF2] dark:border-slate-800/90 flex flex-col z-[70] transition-transform duration-200 ease-out ${
+                className={`fixed top-0 bottom-0 ${isRTL ? 'right-0 border-l' : 'left-0 border-r'} w-[264px] bg-white dark:bg-[#0f172a] border-[#E6ECF2] dark:border-slate-800/90 flex flex-col z-[70] transition-transform duration-200 ease-out ${
                     isOpen
                         ? 'translate-x-0 shadow-2xl'
                         : isRTL
@@ -39,23 +40,18 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                         : '-translate-x-full lg:translate-x-0'
                 }`}
             >
-                {/* Brand Header — matches CareSync Clinic clean flat header */}
+                {/* Brand Header — single crisp line like CareSync Clinic */}
                 <div className="h-16 px-5 flex items-center justify-between border-b border-[#E6ECF2] dark:border-slate-800/90 shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2E86AB] to-[#24B493] flex items-center justify-center text-white shrink-0 shadow-xs">
+                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E86AB] to-[#24B493] flex items-center justify-center text-white shrink-0 shadow-xs">
                             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" fill="currentColor" fillOpacity="0.18" />
                                 <path d="M6 12h3l1.5 -3l3 6l1.5 -3h3" />
                             </svg>
                         </div>
-                        <div className="min-w-0">
-                            <h2 className="text-[17px] font-extrabold text-slate-900 dark:text-white tracking-tight truncate leading-none">
-                                {t('clinic_name')}
-                            </h2>
-                            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 truncate mt-0.5">
-                                {roleTitle}
-                            </p>
-                        </div>
+                        <h2 className="text-[18px] font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+                            {t('clinic_name')}
+                        </h2>
                     </div>
 
                     <button
@@ -68,15 +64,15 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                     </button>
                 </div>
 
-                {/* Navigation Links */}
-                <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                {/* Navigation Links — exact CareSync vertical rhythm */}
+                <nav className="flex-1 px-3 py-3.5 space-y-0.5 overflow-y-auto">
                     {navItems.map((item) => (
                         <NavLink
                             key={item.path}
                             to={item.path}
                             onClick={() => setIsOpen(false)}
                             className={({ isActive }) =>
-                                `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] transition-colors duration-150 ${
+                                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors duration-150 ${
                                     isActive
                                         ? 'bg-[#EAF4FB] dark:bg-sky-950/60 text-[#1E6FA8] dark:text-sky-300 font-bold'
                                         : 'text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-100/80 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100'
@@ -86,10 +82,10 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                             {({ isActive }) => (
                                 <>
                                     <span
-                                        className={`material-symbols-outlined text-[19px] ${
+                                        className={`material-symbols-outlined text-[19px] shrink-0 ${
                                             isActive
                                                 ? 'text-[#2E7EB8] dark:text-sky-400'
-                                                : 'text-slate-400 dark:text-slate-500'
+                                                : 'text-slate-500 dark:text-slate-500'
                                         }`}
                                         aria-hidden="true"
                                     >
@@ -105,7 +101,11 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                 {/* Bottom Pinned User Profile + Online Pill + Sign Out */}
                 <div className="p-3.5 border-t border-[#E6ECF2] dark:border-slate-800/90 bg-white dark:bg-[#0f172a] shrink-0">
                     <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        <button
+                            type="button"
+                            onClick={() => profilePath && navigate(profilePath)}
+                            className="flex items-center gap-2.5 min-w-0 text-start hover:opacity-85 transition-opacity"
+                        >
                             <div className="relative shrink-0">
                                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#2E7EB8]/15 to-[#28B485]/20 border border-[#2E7EB8]/20 text-[#1E6FA8] dark:text-sky-300 font-extrabold text-xs flex items-center justify-center">
                                     {initials}
@@ -120,10 +120,10 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                                     {roleSubtitle}
                                 </p>
                             </div>
-                        </div>
+                        </button>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200/70 dark:border-emerald-900/50">
+                        <div className="flex items-center gap-1 shrink-0">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200/70 dark:border-emerald-900/50">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 {isRTL ? 'متصل' : 'Online'}
                             </span>
@@ -132,9 +132,9 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                                 onClick={handleLogout}
                                 title={t('logout')}
                                 aria-label={t('logout')}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
                             >
-                                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                                <span className="material-symbols-outlined text-[17px]" aria-hidden="true">logout</span>
                             </button>
                         </div>
                     </div>
