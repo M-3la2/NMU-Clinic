@@ -1,17 +1,28 @@
 {
-  "name": "NMU Clinic — Clinical Management Platform",
+  "name": "NMU Clinic — Smart Digital Healthcare OS",
   "short_name": "NMU Clinic",
   "description": "Integrated clinical management, scheduling, telehealth, pharmacy, and AI EHR platform.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
+  "background_color": "#071720",
   "theme_color": "#0891b2",
   "icons": [
     {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

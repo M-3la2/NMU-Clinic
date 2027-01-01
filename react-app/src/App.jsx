@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Route-level code splitting for faster initial loads
+const LandingPage = lazy(() => import('./pages/public/LandingPage'));
 const Login = lazy(() => import('./pages/auth/Login'));
 const WaitingRoomDisplay = lazy(() => import('./pages/public/WaitingRoomDisplay'));
 const MessagesPage = lazy(() => import('./pages/shared/MessagesPage'));
@@ -59,7 +60,7 @@ function AppRoutes() {
     return (
         <Suspense fallback={<RouteLoader />}>
             <Routes>
-                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/display" element={<WaitingRoomDisplay />} />
 
