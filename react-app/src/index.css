@@ -6,22 +6,22 @@
    Calm Clinical Cyan (#0891B2) + Health Emerald (#059669) + Clinical Slate
    ========================================================================== */
 :root {
-  --color-primary: #0891b2;
-  --color-primary-hover: #0e7490;
+  --color-primary: #2e7eb8;
+  --color-primary-hover: #24699c;
   --color-on-primary: #ffffff;
-  --color-secondary: #ecfeff;
-  --color-on-secondary: #155e75;
-  --color-accent: #059669;
+  --color-secondary: #eaf4fb;
+  --color-on-secondary: #1e6fa8;
+  --color-accent: #28b485;
   --color-on-accent: #ffffff;
 
-  --color-background: #f8fafc;
+  --color-background: #f3f6fa;
   --color-foreground: #0f172a;
   --color-card: #ffffff;
   --color-card-foreground: #0f172a;
   --color-muted: #f1f5f9;
   --color-muted-foreground: #475569;
-  --color-border: #e2e8f0;
-  --color-ring: #0891b2;
+  --color-border: #e6ecf2;
+  --color-ring: #2e7eb8;
 
   --color-destructive: #dc2626;
   --color-on-destructive: #ffffff;
