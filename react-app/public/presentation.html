@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NMU Clinic System — Interactive Presentation</title>
+
+    <!-- Distinctive Typography: Syne + Plus Jakarta Sans + Cairo + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        /* ===========================================
+           THEME TOKENS — CLINICAL SWISS EDITORIAL
+           =========================================== */
+        :root {
+            --stage-bg: #030a0e;
+            --slide-bg: #f7fafb;
+            --dark-bg: #071720;
+            --dark-surface: #0d2330;
+            --dark-border: rgba(148, 197, 214, 0.16);
+            --light-surface: #ffffff;
+            --light-border: #dce7ec;
+
+            --cyan: #0891b2;
+            --cyan-bright: #22d3ee;
+            --emerald: #059669;
+            --emerald-bright: #34d399;
+            --crimson: #dc2626;
+            --amber: #d97706;
+
+            --ink-dark: #0a1f2b;
+            --ink-muted: #4b6574;
+            --ink-light: #f2f8fa;
+            --ink-light-muted: #93b3c4;
+
+            --font-display: 'Syne', 'Cairo', sans-serif;
+            --font-body: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+            --font-ar: 'Cairo', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+            font-family: var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+            color: var(--ink-dark);
+            transition: opacity 0.45s var(--ease-out-expo);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           SLIDE THEMES & ATMOSPHERE
+           =========================================== */
+        .slide-dark {
+            background:
+                radial-gradient(circle at 86% 14%, rgba(8, 145, 178, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 12% 88%, rgba(5, 150, 105, 0.16) 0%, transparent 40%),
+                var(--dark-bg);
+            color: var(--ink-light);
+        }
+
+        .slide-light {
+            background:
+                radial-gradient(circle at 92% 8%, rgba(8, 145, 178, 0.07) 0%, transparent 38%),
+                var(--slide-bg);
+            color: var(--ink-dark);
+        }
+
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(8, 145, 178, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(8, 145, 178, 0.05) 1px, transparent 1px);
+            background-size: 96px 96px;
+            pointer-events: none;
+        }
+
+        .slide-dark .grid-overlay {
+            background-image:
+                linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+        }
+
+        /* ===========================================
+           SLIDE CHROME & LAYOUT
+           =========================================== */
+        .slide-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            padding: 72px 96px 88px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slide-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--light-border);
+        }
+
+        .slide-dark .slide-header {
+            border-bottom-color: var(--dark-border);
+        }
+
+        .section-tag {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            color: var(--cyan);
+            text-transform: uppercase;
+        }
+
+        .slide-dark .section-tag {
+            color: var(--cyan-bright);
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand-cross {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--cyan);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .slide-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 1px solid var(--light-border);
+            font-family: var(--font-mono);
+            font-size: 15px;
+            color: var(--ink-muted);
+        }
+
+        .slide-dark .slide-footer {
+            border-top-color: var(--dark-border);
+            color: var(--ink-light-muted);
+        }
+
+        .slide-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 36px;
+            padding: 28px 0;
+        }
+
+        h1.hero-title {
+            font-family: var(--font-display);
+            font-size: 108px;
+            font-weight: 800;
+            line-height: 1.02;
+            letter-spacing: -0.03em;
+        }
+
+        h2.slide-title {
+            font-family: var(--font-display);
+            font-size: 62px;
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.025em;
+        }
+
+        .lead {
+            font-size: 26px;
+            line-height: 1.5;
+            color: var(--ink-muted);
+            max-width: 1120px;
+        }
+
+        .slide-dark .lead {
+            color: var(--ink-light-muted);
+        }
+
+        .ar-subtitle {
+            font-family: var(--font-ar);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--cyan-bright);
+            direction: rtl;
+        }
+
+        /* ===========================================
+           COMPONENT PRIMITIVES
+           =========================================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 26px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--light-surface);
+            border: 1px solid var(--light-border);
+            border-radius: 22px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 2px 10px rgba(10, 31, 43, 0.04);
+        }
+
+        .slide-dark .card {
+            background: rgba(13, 35, 48, 0.78);
+            border-color: var(--dark-border);
+            box-shadow: none;
+        }
+
+        .card-accent {
+            border-top: 4px solid var(--cyan);
+        }
+
+        .card-emerald {
+            border-top: 4px solid var(--emerald);
+        }
+
+        .card-crimson {
+            border-top: 4px solid var(--crimson);
+        }
+
+        .card h3 {
+            font-family: var(--font-display);
+            font-size: 27px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .card p {
+            font-size: 20px;
+            line-height: 1.5;
+            color: var(--ink-muted);
+        }
+
+        .slide-dark .card p {
+            color: var(--ink-light-muted);
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 18px;
+            font-weight: 600;
+            border: 1px solid var(--dark-border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--ink-light);
+        }
+
+        .slide-light .pill {
+            background: #e6f6fa;
+            border-color: #bae6fd;
+            color: #0e5a70;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--emerald-bright);
+        }
+
+        .num-badge {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: 0.08em;
+        }
+
+        .slide-dark .num-badge {
+            color: var(--cyan-bright);
+        }
+
+        .stat-big {
+            font-family: var(--font-mono);
+            font-size: 64px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--cyan);
+        }
+
+        .slide-dark .stat-big {
+            color: var(--cyan-bright);
+        }
+
+        .cred-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 1px solid var(--light-border);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .cred-table th,
+        .cred-table td {
+            padding: 20px 28px;
+            text-align: left;
+            font-size: 21px;
+            border-bottom: 1px solid var(--light-border);
+        }
+
+        .cred-table th {
+            background: #eef6f9;
+            font-family: var(--font-mono);
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+        }
+
+        .cred-table td.mono {
+            font-family: var(--font-mono);
+            font-size: 19px;
+            color: #0e5a70;
+            font-weight: 600;
+        }
+
+        .cred-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ===========================================
+           STAGGERED REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition:
+                opacity 0.6s var(--ease-out-expo),
+                transform 0.6s var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide.visible .d1 { transition-delay: 0.06s; }
+        .slide.visible .d2 { transition-delay: 0.14s; }
+        .slide.visible .d3 { transition-delay: 0.22s; }
+        .slide.visible .d4 { transition-delay: 0.30s; }
+        .slide.visible .d5 { transition-delay: 0.38s; }
+        .slide.visible .d6 { transition-delay: 0.46s; }
+
+        /* ===========================================
+           FLOATING DECK CONTROLS (OUTSIDE STAGE)
+           =========================================== */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(7, 23, 32, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 197, 214, 0.22);
+            color: #f2f8fa;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .ctrl-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.15s ease;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--cyan);
+        }
+
+        .progress-track {
+            width: 140px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--cyan-bright);
+            transition: width 0.3s var(--ease-out-expo);
+        }
+    </style>
+</head>
+<body>
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ==========================================
+                 SLIDE 1: TITLE
+                 ========================================== -->
+            <section class="slide slide-dark active visible">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <div class="brand-mark">
+                            <span class="brand-cross">+</span>
+                            <span>NMU Clinic</span>
+                        </div>
+                        <span class="section-tag">Graduation Project • 2026</span>
+                    </div>
+
+                    <div class="slide-body" style="gap: 32px;">
+                        <p class="ar-subtitle reveal d1">نظام إدارة العيادة الذكي المتكامل</p>
+                        <h1 class="hero-title reveal d2">
+                            NMU Clinic<br />
+                            <span style="color: var(--cyan-bright);">Smart Healthcare OS</span>
+                        </h1>
+                        <p class="lead reveal d3" style="font-size: 30px;">
+                            A full-stack, bilingual clinical management &amp; EHR platform uniting Patients, Doctors, Front Desk Reception, and Clinic Administration in one real-time workspace.
+                        </p>
+                        <div class="pill-row reveal d4">
+                            <span class="pill"><span class="dot"></span>Live at nmu-clinic-pro-2026.web.app</span>
+                            <span class="pill">4 Role Portals</span>
+                            <span class="pill">Arabic RTL &amp; English LTR</span>
+                            <span class="pill">Dual-AI Clinical Assistant</span>
+                            <span class="pill">Installable PWA</span>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer reveal d5">
+                        <span>NMU CLINIC SYSTEM — SMART DIGITAL HEALTHCARE MANAGEMENT</span>
+                        <span>01 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 2: THE CHALLENGE
+                 ========================================== -->
+            <section class="slide slide-light">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">The Challenge</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Why Traditional Clinics Slow Down Care</h2>
+                            <p class="lead" style="margin-top: 14px;">
+                                Fragmented paper files, manual phone scheduling, and disconnected pharmacies create daily bottlenecks for patients, doctors, and clinic administrators.
+                            </p>
+                        </div>
+
+                        <div class="grid-4">
+                            <div class="card card-crimson reveal d2">
+                                <span class="num-badge">01</span>
+                                <h3>Appointment Conflicts</h3>
+                                <p>Manual phone booking leads to double-booked doctors, room collisions, and high no-show rates.</p>
+                            </div>
+                            <div class="card card-crimson reveal d3">
+                                <span class="num-badge">02</span>
+                                <h3>Scattered Records</h3>
+                                <p>Paper folders hide allergies, past prescriptions, and lab scans—slowing clinical decisions.</p>
+                            </div>
+                            <div class="card card-crimson reveal d4">
+                                <span class="num-badge">03</span>
+                                <h3>Long Waiting Times</h3>
+                                <p>No live queue visibility or digital pre-visit intake leaves patients waiting without clarity.</p>
+                            </div>
+                            <div class="card card-crimson reveal d5">
+                                <span class="num-badge">04</span>
+                                <h3>Blind Operations</h3>
+                                <p>Manual pharmacy stock tracking and spreadsheets make daily reconciliation and payroll error-prone.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>PROBLEM STATEMENT</span>
+                        <span>02 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 3: PROPOSED SOLUTION
+                 ========================================== -->
+            <section class="slide slide-dark">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Our Approach</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">One Connected Clinical Platform</h2>
+                            <p class="lead" style="margin-top: 14px;">
+                                NMU Clinic replaces disconnected tools with a single real-time cloud architecture connecting scheduling, digital intake, consultations, telehealth, pharmacy, and billing.
+                            </p>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card card-accent reveal d2">
+                                <span class="num-badge">REAL-TIME SYNC</span>
+                                <h3>Centralized Electronic Health Records</h3>
+                                <p>Every patient's vitals, allergies, SOAP notes, lab scans, prescriptions, and invoices live in one synchronized timeline.</p>
+                            </div>
+                            <div class="card card-emerald reveal d3">
+                                <span class="num-badge">ZERO CONFLICTS</span>
+                                <h3>Conflict-Protected Scheduling &amp; Queue</h3>
+                                <p>Room and doctor availability enforcement, Out-of-Office blocks, live waiting room TV display, and WhatsApp reminders.</p>
+                            </div>
+                            <div class="card card-accent reveal d4">
+                                <span class="num-badge">AI CLINICAL COPILOT</span>
+                                <h3>Human-in-the-Loop Intelligence</h3>
+                                <p>Pre-visit patient briefs, Voice-to-SOAP dictation, drug-interaction checks, and Vision AI lab interpretation.</p>
+                            </div>
+                            <div class="card card-emerald reveal d5">
+                                <span class="num-badge">COMMERCIAL OPS</span>
+                                <h3>Pharmacy, Billing &amp; Financial Control</h3>
+                                <p>Online invoice checkout, QR-verified PDF prescriptions/receipts, doctor commission payroll, and audit logs.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>PROPOSED SOLUTION</span>
+                        <span>03 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 4: FOUR ROLE PORTALS
+                 ========================================== -->
+            <section class="slide slide-light">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Role-Based Access Control</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Four Tailored Portals, One Source of Truth</h2>
+                            <p class="lead" style="margin-top: 12px;">
+                                Enforced via Firebase Authentication and role-scoped Realtime Database security rules.
+                            </p>
+                        </div>
+
+                        <div class="grid-4">
+                            <div class="card card-accent reveal d2">
+                                <span class="num-badge">PATIENT • المريض</span>
+                                <h3>Patient Portal</h3>
+                                <p>Conflict-free booking, pre-visit digital intake, live queue position, vitals trends, lab vault, pharmacy delivery, online checkout, and messaging.</p>
+                            </div>
+                            <div class="card card-emerald reveal d3">
+                                <span class="num-badge">DOCTOR • الطبيب</span>
+                                <h3>Doctor Workspace</h3>
+                                <p>Daily queue, pinned allergy alerts, SOAP templates, Voice-to-SOAP dictation, AI brief, telehealth video calls, refill approvals, and QR PDFs.</p>
+                            </div>
+                            <div class="card card-accent reveal d4">
+                                <span class="num-badge">FRONT DESK • الاستقبال</span>
+                                <h3>Receptionist Portal</h3>
+                                <p>Multi-doctor visual calendar, check-ins, room OOO blocks, patient onboarding, WhatsApp reminders, and Waiting Room TV—without financial access.</p>
+                            </div>
+                            <div class="card card-emerald reveal d5">
+                                <span class="num-badge">MANAGER • المدير</span>
+                                <h3>Clinic Administration</h3>
+                                <p>Executive analytics, staff management, inventory &amp; pharmacy fulfillment, doctor commissions, daily reconciliation CSV, and security audit trail.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>SYSTEM USERS &amp; PERMISSIONS</span>
+                        <span>04 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 5: PATIENT PORTAL
+                 ========================================== -->
+            <section class="slide slide-light">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Patient Portal</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Frictionless Digital Patient Journey</h2>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="card reveal d2">
+                                <span class="num-badge">01 • BOOKING</span>
+                                <h3>Conflict-Free Slots &amp; Telehealth</h3>
+                                <p>Pick doctor, room or Video Visit mode, and available 30-min slots with real-time double-booking prevention.</p>
+                            </div>
+                            <div class="card reveal d2">
+                                <span class="num-badge">02 • PRE-VISIT</span>
+                                <h3>Digital Intake &amp; Allergies</h3>
+                                <p>Submit chief complaint, symptom severity (1–10), allergies, and chronic conditions before arriving at the clinic.</p>
+                            </div>
+                            <div class="card reveal d3">
+                                <span class="num-badge">03 • LIVE QUEUE</span>
+                                <h3>Real-Time Queue &amp; Vitals</h3>
+                                <p>Track exact queue number (#1 in line, est. wait time) alongside 7-day heart rate and glucose trend charts.</p>
+                            </div>
+                            <div class="card reveal d3">
+                                <span class="num-badge">04 • PHARMACY</span>
+                                <h3>Home Delivery &amp; Refills</h3>
+                                <p>Order prescribed drugs to home, request one-click doctor refills, or download QR-verified PDF prescriptions.</p>
+                            </div>
+                            <div class="card reveal d4">
+                                <span class="num-badge">05 • BILLING</span>
+                                <h3>Online Invoice Checkout</h3>
+                                <p>Pay balances via Card, Wallet/InstaPay, or Fawry and download branded PDF receipts with verification QR codes.</p>
+                            </div>
+                            <div class="card reveal d4">
+                                <span class="num-badge">06 • CONTINUITY</span>
+                                <h3>Lab Vault &amp; Secure Chat</h3>
+                                <p>Access archived lab/X-ray reports with AI summaries and message attending doctors safely inside the portal.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>PATIENT EXPERIENCE</span>
+                        <span>05 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 6: DOCTOR CLINICAL WORKSPACE
+                 ========================================== -->
+            <section class="slide slide-dark">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Doctor Workspace</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Built for Clinical Speed &amp; Patient Safety</h2>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="card card-crimson reveal d2">
+                                <span class="num-badge">SAFETY FIRST</span>
+                                <h3>Pinned Allergy Banner</h3>
+                                <p>Critical drug allergies and chronic conditions from patient intake stay pinned at the top of every consultation.</p>
+                            </div>
+                            <div class="card card-accent reveal d2">
+                                <span class="num-badge">FASTER CHARTING</span>
+                                <h3>SOAP Templates &amp; Voice Scribe</h3>
+                                <p>One-click Cardiology, Pediatrics, Chronic &amp; General SOAP templates plus live Arabic/English Voice-to-SOAP dictation.</p>
+                            </div>
+                            <div class="card card-emerald reveal d3">
+                                <span class="num-badge">TELEHEALTH</span>
+                                <h3>Built-In Video Consultations</h3>
+                                <p>Launch an embedded Jitsi telehealth video room directly from the appointment card—zero external links.</p>
+                            </div>
+                            <div class="card card-accent reveal d3">
+                                <span class="num-badge">PRE-VISIT AI</span>
+                                <h3>Instant Clinical Brief</h3>
+                                <p>Summarizes the patient's last 3 visits, vitals, intake answers, and risk flags before the exam begins.</p>
+                            </div>
+                            <div class="card card-emerald reveal d4">
+                                <span class="num-badge">E-PRESCRIBING</span>
+                                <h3>Drug Safety &amp; Refill Queue</h3>
+                                <p>AI drug-interaction guard, Egyptian commercial alternatives, and one-click Approve/Deny for patient refill requests.</p>
+                            </div>
+                            <div class="card card-accent reveal d4">
+                                <span class="num-badge">DOCUMENTS</span>
+                                <h3>QR-Verified PDF Prescriptions</h3>
+                                <p>Generate official branded A4 prescriptions with embedded verification QR matrices for pharmacy dispensing.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>DOCTOR PORTAL &amp; CLINICAL WORKFLOW</span>
+                        <span>06 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 7: MANAGER & FRONT DESK OPERATIONS
+                 ========================================== -->
+            <section class="slide slide-light">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Operations &amp; Finance</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Commercial-Grade Clinic Administration</h2>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="card card-accent reveal d2">
+                                <span class="num-badge">SCHEDULING</span>
+                                <h3>Visual Calendar &amp; OOO Blocks</h3>
+                                <p>Multi-doctor/room daily schedule grid with Out-of-Office and room maintenance blocks that auto-pause online booking.</p>
+                            </div>
+                            <div class="card card-emerald reveal d2">
+                                <span class="num-badge">FRONT DESK</span>
+                                <h3>Waiting Room TV &amp; WhatsApp</h3>
+                                <p>Dedicated live reception display at <code>/display</code> (Now Serving + Up Next) plus one-click bilingual WhatsApp reminders.</p>
+                            </div>
+                            <div class="card card-accent reveal d3">
+                                <span class="num-badge">PAYROLL</span>
+                                <h3>Doctor Commissions &amp; CSV</h3>
+                                <p>Live configurable clinician share (%) calculating gross revenue, doctor payout, and clinic net share with Excel-ready CSV export.</p>
+                            </div>
+                            <div class="card card-emerald reveal d3">
+                                <span class="num-badge">ACCOUNTING</span>
+                                <h3>14-Day Daily Reconciliation</h3>
+                                <p>Track billed vs. collected revenue per day alongside real-time 7-day financial area charts and live recent invoices.</p>
+                            </div>
+                            <div class="card card-accent reveal d4">
+                                <span class="num-badge">LOGISTICS</span>
+                                <h3>Pharmacy Inventory Control</h3>
+                                <p>Automatic stock deduction when processing pharmacy orders, quick +10 restock actions, and low-stock warning badges.</p>
+                            </div>
+                            <div class="card card-emerald reveal d4">
+                                <span class="num-badge">GOVERNANCE</span>
+                                <h3>Security Audit Trail</h3>
+                                <p>Timestamped log of account creation, slot blocks, and critical clinic operations searchable and exportable to CSV.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>MANAGER &amp; RECEPTIONIST OPERATIONS</span>
+                        <span>07 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 8: INTELLIGENT CLINICAL AI
+                 ========================================== -->
+            <section class="slide slide-dark">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Intelligent Assistance</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Dual-Engine Clinical AI Copilot</h2>
+                            <p class="lead" style="margin-top: 12px;">
+                                Switch seamlessly between <strong>Google Gemini</strong> and <strong>Meta Llama 3.3 (Groq)</strong> clinic-wide, routed through a serverless proxy (<code>/api/ai</code>) so API keys never leak to browsers.
+                            </p>
+                        </div>
+
+                        <div class="grid-3">
+                            <div class="card reveal d2">
+                                <span class="num-badge">01</span>
+                                <h3>Pre-Visit AI Brief</h3>
+                                <p>Condenses last 3 visits, vitals, and intake symptoms into actionable clinical bullets &amp; risk flags.</p>
+                            </div>
+                            <div class="card reveal d2">
+                                <span class="num-badge">02</span>
+                                <h3>Drug-Interaction Guard</h3>
+                                <p>Cross-checks newly prescribed medications against patient history and flags severity + safe alternatives.</p>
+                            </div>
+                            <div class="card reveal d3">
+                                <span class="num-badge">03</span>
+                                <h3>Vision AI Lab &amp; X-Ray</h3>
+                                <p>Extracts key findings and clinical summaries from uploaded lab sheets and radiology scans.</p>
+                            </div>
+                            <div class="card reveal d3">
+                                <span class="num-badge">04</span>
+                                <h3>Egyptian Drug Alternatives</h3>
+                                <p>One-click swap to locally available commercial equivalents inside the prescription editor.</p>
+                            </div>
+                            <div class="card reveal d4">
+                                <span class="num-badge">05</span>
+                                <h3>Executive Smart Search</h3>
+                                <p>Natural-language Q&amp;A over clinic KPIs, financial trends, and patient records.</p>
+                            </div>
+                            <div class="card card-crimson reveal d4">
+                                <span class="num-badge">SAFETY GUARDRAIL</span>
+                                <h3>Human-in-the-Loop</h3>
+                                <p>AI outputs strictly assist licensed clinicians and always require physician verification before sign-off.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>AI CLINICAL DECISION SUPPORT</span>
+                        <span>08 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 9: LAB VAULT & QR DOCUMENTS
+                 ========================================== -->
+            <section class="slide slide-light">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Clinical Records &amp; Verification</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Persistent Lab Vault &amp; QR-Verified PDFs</h2>
+                        </div>
+
+                        <div class="grid-2">
+                            <div class="card card-accent reveal d2" style="padding: 44px; gap: 20px;">
+                                <span class="num-badge">LAB &amp; RADIOLOGY VAULT</span>
+                                <h3 style="font-size: 36px;">Permanent Diagnostic Archive</h3>
+                                <p style="font-size: 22px;">
+                                    Doctors and patients upload blood work, X-rays, and ECG scans with automatic client-side compression, category filters, and optional Vision AI extraction—accessible across every future visit.
+                                </p>
+                                <div class="pill-row">
+                                    <span class="pill">Blood Work</span>
+                                    <span class="pill">Radiology / X-Ray</span>
+                                    <span class="pill">ECG &amp; Diagnostics</span>
+                                    <span class="pill">Vision AI Findings</span>
+                                </div>
+                            </div>
+
+                            <div class="card card-emerald reveal d3" style="padding: 44px; gap: 20px;">
+                                <span class="num-badge">OFFICIAL CLINICAL PDFS</span>
+                                <h3 style="font-size: 36px;">QR-Verified Prescriptions &amp; Receipts</h3>
+                                <p style="font-size: 22px;">
+                                    Instant browser-side A4 PDF generation using <code>jsPDF</code> featuring branded clinic headers, allergy alerts, itemized prescriptions/billing, and a unique verification QR matrix.
+                                </p>
+                                <div class="pill-row">
+                                    <span class="pill">NMU-RX Verification ID</span>
+                                    <span class="pill">NMU-INV Receipts</span>
+                                    <span class="pill">Zero Server Latency</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>DIAGNOSTIC ARCHIVE &amp; DOCUMENT INTEGRITY</span>
+                        <span>09 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 10: ARCHITECTURE & TECH STACK
+                 ========================================== -->
+            <section class="slide slide-dark">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Under The Hood</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Modern, Tested, Code-Split Architecture</h2>
+                        </div>
+
+                        <div class="grid-4">
+                            <div class="card reveal d2">
+                                <span class="num-badge">FRONTEND</span>
+                                <h3>React 19 + Vite 8</h3>
+                                <p>Route-level <code>React.lazy()</code> splitting across 50+ chunks, Tailwind CSS v4 semantic tokens, and ErrorBoundary resilience.</p>
+                            </div>
+                            <div class="card reveal d3">
+                                <span class="num-badge">BACKEND &amp; AUTH</span>
+                                <h3>Firebase Cloud</h3>
+                                <p>Firebase Authentication, Europe-West1 Realtime Database, and role-enforced JSON Security Rules.</p>
+                            </div>
+                            <div class="card reveal d4">
+                                <span class="num-badge">AI &amp; MEDIA</span>
+                                <h3>Gemini + Llama 3.3</h3>
+                                <p>Serverless <code>/api/ai</code> proxy, Web Speech API dictation, Jitsi Telehealth, Recharts, and jsPDF QR generation.</p>
+                            </div>
+                            <div class="card reveal d5">
+                                <span class="num-badge">QUALITY &amp; OPS</span>
+                                <h3>Vitest + PWA + Hosting</h3>
+                                <p>Automated unit tests for scheduling conflicts &amp; clinical utils, offline PWA service worker, live on Firebase Hosting.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid-4 reveal d6" style="margin-top: 8px;">
+                            <div class="card" style="padding: 24px 32px;">
+                                <span class="stat-big">243ms</span>
+                                <p style="font-size: 17px;">Production Vite build time</p>
+                            </div>
+                            <div class="card" style="padding: 24px 32px;">
+                                <span class="stat-big">9 / 9</span>
+                                <p style="font-size: 17px;">Automated Vitest checks passing</p>
+                            </div>
+                            <div class="card" style="padding: 24px 32px;">
+                                <span class="stat-big">4</span>
+                                <p style="font-size: 17px;">Dedicated role-based portals</p>
+                            </div>
+                            <div class="card" style="padding: 24px 32px;">
+                                <span class="stat-big">100%</span>
+                                <p style="font-size: 17px;">Bilingual AR (RTL) &amp; EN (LTR)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>ENGINEERING &amp; TECHNOLOGY STACK</span>
+                        <span>10 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 11: LIVE DEMO & CREDENTIALS
+                 ========================================== -->
+            <section class="slide slide-light">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Live Production Deployment</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body">
+                        <div class="reveal d1">
+                            <h2 class="slide-title">Try NMU Clinic Live Right Now</h2>
+                            <p class="lead" style="margin-top: 10px;">
+                                Hosted live on Firebase Hosting with pre-seeded doctors, appointments, vitals, lab reports, and invoices.
+                            </p>
+                        </div>
+
+                        <div class="pill-row reveal d2">
+                            <span class="pill">App: https://nmu-clinic-pro-2026.web.app</span>
+                            <span class="pill">Waiting TV: /display</span>
+                            <span class="pill">GitHub: M-3la2/NMU-Clinic</span>
+                        </div>
+
+                        <table class="cred-table reveal d3">
+                            <thead>
+                                <tr>
+                                    <th>Portal Role</th>
+                                    <th>Email</th>
+                                    <th>Password</th>
+                                    <th>Highlights to Demo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Manager</strong></td>
+                                    <td class="mono">admin@nmuclinic.com</td>
+                                    <td class="mono">NmuAdmin@2026</td>
+                                    <td>Revenue Charts, Visual Calendar, Commissions CSV, Audit Log</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Doctor</strong></td>
+                                    <td class="mono">doctor@nmuclinic.com</td>
+                                    <td class="mono">NmuDoctor@2026</td>
+                                    <td>Allergy Banner, SOAP + Voice, AI Brief, Video Call, QR PDF</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Receptionist</strong></td>
+                                    <td class="mono">reception@nmuclinic.com</td>
+                                    <td class="mono">NmuFront@2026</td>
+                                    <td>Check-In, Room OOO Blocks, WhatsApp Reminder, Waiting TV</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Patient</strong></td>
+                                    <td class="mono">patient@nmuclinic.com</td>
+                                    <td class="mono">NmuPatient@2026</td>
+                                    <td>Live Queue, Intake Booking, Pay Now Invoice, Lab Vault, Chat</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="slide-footer">
+                        <span>LIVE DEMO CREDENTIALS</span>
+                        <span>11 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SLIDE 12: CLOSING
+                 ========================================== -->
+            <section class="slide slide-dark">
+                <div class="grid-overlay"></div>
+                <div class="slide-inner">
+                    <div class="slide-header reveal d1">
+                        <span class="section-tag">Conclusion</span>
+                        <div class="brand-mark"><span class="brand-cross">+</span><span>NMU Clinic</span></div>
+                    </div>
+
+                    <div class="slide-body" style="align-items: flex-start; gap: 36px;">
+                        <h1 class="hero-title reveal d1">
+                            Smarter Clinics,<br />
+                            <span style="color: var(--emerald-bright);">Better Care.</span>
+                        </h1>
+                        <p class="lead reveal d2" style="font-size: 28px;">
+                            NMU Clinic unifies clinical safety, AI assistance, operational visibility, and a calm patient experience into one production-ready healthcare platform.
+                        </p>
+                        <div class="pill-row reveal d3">
+                            <span class="pill"><span class="dot"></span>Efficiency</span>
+                            <span class="pill"><span class="dot"></span>Clinical Safety</span>
+                            <span class="pill"><span class="dot"></span>Bilingual Accessibility</span>
+                            <span class="pill"><span class="dot"></span>Patient Experience</span>
+                        </div>
+                        <p class="ar-subtitle reveal d4" style="font-size: 40px; margin-top: 12px;">
+                            Thank You • شكراً لحسن استماعكم
+                        </p>
+                    </div>
+
+                    <div class="slide-footer reveal d5">
+                        <span>HTTPS://NMU-CLINIC-PRO-2026.WEB.APP  •  GITHUB.COM/M-3LA2/NMU-CLINIC</span>
+                        <span>12 / 12</span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Floating Navigation Controls (Outside 1920×1080 Stage) -->
+    <nav class="deck-controls" aria-label="Slide navigation">
+        <div class="controls-bar">
+            <button class="ctrl-btn" id="prevBtn" aria-label="Previous slide">‹</button>
+            <span id="slideCounter">01 / 12</span>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill" style="width: 8.33%;"></div>
+            </div>
+            <button class="ctrl-btn" id="nextBtn" aria-label="Next slide">›</button>
+            <button class="ctrl-btn" id="fsBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">⛶</button>
+        </div>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Fixed 1920×1080 Stage + Keyboard / Wheel / Swipe
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.counter = document.getElementById('slideCounter');
+                this.progressFill = document.getElementById('progressFill');
+                this.currentSlide = 0;
+                this.wheelLock = false;
+                this.touchStartX = 0;
+
+                this.setupStageScale();
+                this.setupControls();
+                this.setupKeyboardNav();
+                this.setupWheelNav();
+                this.setupTouchNav();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupControls() {
+                document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+                document.getElementById('nextBtn').addEventListener('click', () => this.next());
+                document.getElementById('fsBtn').addEventListener('click', () => this.toggleFullscreen());
+            }
+
+            setupKeyboardNav() {
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        this.showSlide(this.slides.length - 1);
+                    } else if (e.key === 'f' || e.key === 'F') {
+                        this.toggleFullscreen();
+                    }
+                });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock) return;
+                    if (Math.abs(e.deltaY) < 25) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLock = false; }, 500);
+                }, { passive: true });
+            }
+
+            setupTouchNav() {
+                window.addEventListener('touchstart', (e) => {
+                    this.touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+
+                window.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].screenX - this.touchStartX;
+                    if (Math.abs(dx) > 50) {
+                        if (dx < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen?.();
+                } else {
+                    document.exitFullscreen?.();
+                }
+            }
+
+            next() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.showSlide(this.currentSlide + 1);
+                }
+            }
+
+            prev() {
+                if (this.currentSlide > 0) {
+                    this.showSlide(this.currentSlide - 1);
+                }
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const isCurrent = i === this.currentSlide;
+                    slide.classList.toggle('active', isCurrent);
+                    slide.classList.toggle('visible', isCurrent);
+                });
+                const cur = String(this.currentSlide + 1).padStart(2, '0');
+                const tot = String(this.slides.length).padStart(2, '0');
+                this.counter.textContent = `${cur} / ${tot}`;
+                this.progressFill.style.width = `${((this.currentSlide + 1) / this.slides.length) * 100}%`;
+            }
+        }
+
+        new SlidePresentation();
+    </script>
+</body>
+</html>
