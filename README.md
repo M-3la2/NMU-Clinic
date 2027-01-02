@@ -63,10 +63,10 @@ Test all **4 role-isolated portals** live with pre-seeded appointments, vitals, 
 
 | Role | Portal URL | Email | Password |
 | :--- | :--- | :--- | :--- |
-| **👨‍⚕️ Doctor** | `/doctor/dashboard` | `doctor@nmuclinic.com` | `NmuDoctor@2026` |
-| **📊 Manager** | `/manager/dashboard` | `admin@nmuclinic.com` | `NmuAdmin@2026` |
-| **🛎️ Receptionist** | `/receptionist/appointments` | `reception@nmuclinic.com` | `NmuFront@2026` |
-| **🧑‍🦱 Patient** | `/patient/dashboard` | `patient@nmuclinic.com` | `NmuPatient@2026` |
+| **👨‍⚕️ Doctor** | `/doctor/dashboard` | `doctor@pulsedesk.health` | `NmuDoctor@2026` |
+| **📊 Manager** | `/manager/dashboard` | `admin@pulsedesk.health` | `NmuAdmin@2026` |
+| **🛎️ Receptionist** | `/receptionist/appointments` | `reception@pulsedesk.health` | `NmuFront@2026` |
+| **🧑‍🦱 Patient** | `/patient/dashboard` | `patient@pulsedesk.health` | `NmuPatient@2026` |
 
 > **Tip:** Switch between **English (LTR)** and **Arabic (RTL)** or **Light / Dark Mode** from the top header bar, and press **`Ctrl + K` / `Cmd + K`** anywhere to jump instantly between modules.
 
