@@ -24,6 +24,7 @@ export default function ReceptionistLayout() {
     const navItems = [
         { name: t('appointments'), icon: 'calendar_month', path: '/receptionist/appointments' },
         { name: t('patients'), icon: 'groups', path: '/receptionist/patients' },
+        { name: isAr ? 'تسوية الوردية والتحويلات' : 'Shift Reconciliation', icon: 'point_of_sale', path: '/receptionist/reconciliation' },
         { name: t('add_user'), icon: 'person_add', path: '/receptionist/add-user' },
         { name: t('waiting_display'), icon: 'tv', path: '/display' },
     ];

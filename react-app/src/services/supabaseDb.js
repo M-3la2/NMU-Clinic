@@ -132,6 +132,9 @@ const mapInvoiceFromDb = (r) => ({
     doctorCommission: Number(r.doctor_commission_egp || 0),
     status: r.status || 'pending',
     paymentMethod: r.payment_method || null,
+    paymentReference: r.payment_reference || '',
+    verificationStatus: r.verification_status || (r.status === 'paid' ? 'verified' : 'unpaid'),
+    collectedByName: r.collected_by_name || '',
     date: r.billed_date,
     paidAt: r.paid_at,
     createdAt: r.created_at,
@@ -150,6 +153,9 @@ const mapInvoiceToDb = (d, clinicId) => {
     if (d.doctorCommission !== undefined) out.doctor_commission_egp = Number(d.doctorCommission || 0);
     if (d.status !== undefined) out.status = d.status;
     if (d.paymentMethod !== undefined) out.payment_method = d.paymentMethod;
+    if (d.paymentReference !== undefined) out.payment_reference = d.paymentReference;
+    if (d.verificationStatus !== undefined) out.verification_status = d.verificationStatus;
+    if (d.collectedByName !== undefined) out.collected_by_name = d.collectedByName;
     if (d.date !== undefined) out.billed_date = d.date;
     if (d.paidAt !== undefined) out.paid_at = d.paidAt;
     return out;
@@ -381,6 +387,64 @@ const mapAuditToDb = (d, clinicId) => ({
     },
 });
 
+const mapWhatsappLogFromDb = (r) => ({
+    id: r.id,
+    appointmentId: r.appointment_id,
+    patientName: r.patient_name,
+    phone: r.phone,
+    provider: r.provider,
+    windowType: r.window_type,
+    status: r.status,
+    providerMessageId: r.provider_message_id || '',
+    errorMessage: r.error_message || '',
+    sentAt: r.sent_at,
+});
+
+const mapWhatsappLogToDb = (d, clinicId) => ({
+    clinic_id: clinicId,
+    appointment_id: d.appointmentId || null,
+    patient_name: d.patientName || 'Patient',
+    phone: d.phone || '',
+    provider: d.provider || 'dry_run',
+    window_type: d.windowType || 'manual',
+    status: d.status || 'dry_run',
+    provider_message_id: d.providerMessageId || null,
+    error_message: d.errorMessage || null,
+});
+
+const mapShiftClosureFromDb = (r) => ({
+    id: r.id,
+    cashierId: r.cashier_id,
+    cashierName: r.cashier_name,
+    shiftDate: r.shift_date,
+    expectedCash: Number(r.expected_cash_egp || 0),
+    actualCash: Number(r.actual_cash_egp || 0),
+    cashVariance: Number(r.cash_variance_egp || 0),
+    instapayTotal: Number(r.instapay_total_egp || 0),
+    fawryTotal: Number(r.fawry_total_egp || 0),
+    cardTotal: Number(r.card_total_egp || 0),
+    grandTotal: Number(r.grand_total_egp || 0),
+    pendingVerificationsCount: Number(r.pending_verifications_count || 0),
+    notes: r.notes || '',
+    closedAt: r.closed_at,
+});
+
+const mapShiftClosureToDb = (d, clinicId) => ({
+    clinic_id: clinicId,
+    cashier_id: d.cashierId || null,
+    cashier_name: d.cashierName || 'Receptionist',
+    shift_date: d.shiftDate || new Date().toISOString().split('T')[0],
+    expected_cash_egp: Number(d.expectedCash || 0),
+    actual_cash_egp: Number(d.actualCash || 0),
+    cash_variance_egp: Number(d.cashVariance || 0),
+    instapay_total_egp: Number(d.instapayTotal || 0),
+    fawry_total_egp: Number(d.fawryTotal || 0),
+    card_total_egp: Number(d.cardTotal || 0),
+    grand_total_egp: Number(d.grandTotal || 0),
+    pending_verifications_count: Number(d.pendingVerificationsCount || 0),
+    notes: d.notes || '',
+});
+
 const TABLE_MAP = {
     users: { table: 'profiles', fromDb: mapProfileFromDb, toDb: mapProfileToDb },
     appointments: { table: 'appointments', fromDb: mapApptFromDb, toDb: mapApptToDb },
@@ -391,6 +455,8 @@ const TABLE_MAP = {
     notifications: { table: 'notifications', fromDb: mapNotifFromDb, toDb: mapNotifToDb },
     scheduleBlocks: { table: 'schedule_blocks', fromDb: mapBlockFromDb, toDb: mapBlockToDb },
     auditLogs: { table: 'audit_logs', fromDb: mapAuditFromDb, toDb: mapAuditToDb },
+    whatsappLogs: { table: 'whatsapp_logs', fromDb: mapWhatsappLogFromDb, toDb: mapWhatsappLogToDb },
+    shiftClosures: { table: 'shift_closures', fromDb: mapShiftClosureFromDb, toDb: mapShiftClosureToDb },
 };
 
 // Snapshot wrapper compatible with existing Firebase-style consumers
@@ -453,6 +519,12 @@ export async function get(dbRef) {
                 emergencyPhone: data.emergency_phone || '19000',
                 autoConfirm: Boolean(data.auto_confirm),
                 planTier: data.plan_tier || 'pro',
+                whatsappEnabled: Boolean(data.whatsapp_enabled),
+                whatsappProvider: data.whatsapp_provider || 'meta_cloud',
+                whatsappPhoneNumberId: data.whatsapp_phone_number_id || '',
+                whatsappTemplateName: data.whatsapp_template_name || 'appointment_reminder_ar',
+                instapayHandle: data.instapay_handle || 'nmuclinic@instapay',
+                fawryMerchantCode: data.fawry_merchant_code || '78901',
                 ai_config: { provider: data.ai_provider || 'gemini' },
             };
             if (second === 'planTier') return makeSnapshot(settingsObj.planTier, 'planTier');
@@ -586,6 +658,12 @@ export async function update(dbRef, payload) {
         if (payload.emergencyPhone !== undefined) patch.emergency_phone = payload.emergencyPhone;
         if (payload.autoConfirm !== undefined) patch.auto_confirm = Boolean(payload.autoConfirm);
         if (payload.planTier !== undefined) patch.plan_tier = payload.planTier;
+        if (payload.whatsappEnabled !== undefined) patch.whatsapp_enabled = Boolean(payload.whatsappEnabled);
+        if (payload.whatsappProvider !== undefined) patch.whatsapp_provider = payload.whatsappProvider;
+        if (payload.whatsappPhoneNumberId !== undefined) patch.whatsapp_phone_number_id = payload.whatsappPhoneNumberId;
+        if (payload.whatsappTemplateName !== undefined) patch.whatsapp_template_name = payload.whatsappTemplateName;
+        if (payload.instapayHandle !== undefined) patch.instapay_handle = payload.instapayHandle;
+        if (payload.fawryMerchantCode !== undefined) patch.fawry_merchant_code = payload.fawryMerchantCode;
         if (payload.ai_config?.provider) patch.ai_provider = payload.ai_config.provider;
         if (Object.keys(patch).length > 0) {
             const { error } = await supabase.from('clinics').update(patch).eq('id', clinicId);

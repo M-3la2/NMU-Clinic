@@ -1,4 +1,10 @@
 {
+  "crons": [
+    {
+      "path": "/api/whatsapp-reminders",
+      "schedule": "*/30 * * * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

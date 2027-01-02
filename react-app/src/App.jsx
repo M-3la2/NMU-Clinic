@@ -145,6 +145,7 @@ function AppRoutes() {
                     <Route index element={<Navigate to="appointments" replace />} />
                     <Route path="appointments" element={<ManagerAppointments />} />
                     <Route path="patients" element={<ManagerPatients />} />
+                    <Route path="reconciliation" element={<ManagerReports />} />
                     <Route path="add-user" element={<ManagerAddUser />} />
                 </Route>
 
