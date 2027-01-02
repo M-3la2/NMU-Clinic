@@ -139,9 +139,6 @@ export default function LandingPage() {
                         <Link to="/display" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors">
                             {isAr ? 'شاشة الانتظار' : 'Waiting TV'}
                         </Link>
-                        <a href="/presentation.html" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors">
-                            {isAr ? 'العرض التقديمي' : 'Presentation'}
-                        </a>
                     </nav>
 
                     <div className="flex items-center gap-2">
@@ -198,13 +195,6 @@ export default function LandingPage() {
                                 <span className="material-symbols-outlined text-lg text-cyan-700 dark:text-cyan-400" aria-hidden="true">tv</span>
                                 <span>{isAr ? 'شاشة صالة الانتظار' : 'Live Waiting TV'}</span>
                             </Link>
-                            <a
-                                href="/presentation.html"
-                                className="h-12 px-5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-bold inline-flex items-center gap-2 transition-colors"
-                            >
-                                <span className="material-symbols-outlined text-lg" aria-hidden="true">slideshow</span>
-                                <span>{isAr ? 'العرض التفاعلي' : 'Interactive Deck'}</span>
-                            </a>
                         </div>
                     </div>
 
@@ -498,9 +488,6 @@ export default function LandingPage() {
                         <Link to="/display" className="hover:text-cyan-700 dark:hover:text-cyan-400">
                             {isAr ? 'شاشة الانتظار' : 'Waiting TV'}
                         </Link>
-                        <a href="/presentation.html" className="hover:text-cyan-700 dark:hover:text-cyan-400">
-                            {isAr ? 'العرض التقديمي' : 'Presentation'}
-                        </a>
                     </div>
                 </div>
             </footer>
