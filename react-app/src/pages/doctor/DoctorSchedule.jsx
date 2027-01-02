@@ -8,6 +8,8 @@ import TelehealthModal from '../../components/TelehealthModal';
 import { analyzeClinicalData, analyzeMedicalImage, checkDrugInteractions, getDrugAlternative, getDrugInfo, generatePreVisitBrief } from '../../services/ai_service';
 import { SOAP_TEMPLATES, formatSoapToNotes } from '../../utils/clinicalTemplates';
 import { generatePrescriptionPDF } from '../../utils/pdfGenerator';
+import { AIDraftBanner, ProUpsellNotice } from '../../components/AIDraftBanner';
+import { isProPlan } from '../../services/tenantConfig';
 import toast from 'react-hot-toast';
 
 // --- Sub-Components ---
@@ -422,8 +424,18 @@ export default function DoctorSchedule() {
     const recognitionRef = useRef(null);
     const [drugInfoModal, setDrugInfoModal] = useState({ isOpen: false, data: null, drugName: '' });
     const [isLoadingDrugInfo, setIsLoadingDrugInfo] = useState(false);
+    const [planTier, setPlanTier] = useState('pro');
+    const [aiDraftUsed, setAiDraftUsed] = useState(false);
+    const [clinicianVerified, setClinicianVerified] = useState(false);
 
     const fileInputRef = useRef(null);
+    const proEnabled = isProPlan(planTier);
+
+    useEffect(() => {
+        return onValue(ref(db, 'settings/planTier'), (snap) => {
+            if (snap.exists()) setPlanTier(snap.val());
+        });
+    }, []);
 
     useEffect(() => {
         if (!currentUser) return;
@@ -477,6 +489,8 @@ export default function DoctorSchedule() {
             setAiResult(null);
             setInteractionData(null);
             setPreVisitBrief(null);
+            setAiDraftUsed(false);
+            setClinicianVerified(false);
             setIsAnalyzing(false);
             setVitalsForm({ bp: '', sugar: '', pulse: '', temp: '' });
 
@@ -528,6 +542,7 @@ export default function DoctorSchedule() {
             );
             if (brief && !brief._error) {
                 setPreVisitBrief(brief);
+                setAiDraftUsed(true);
             } else {
                 toast.error(isAr ? 'تعذر توليد الملخص حالياً' : 'Unable to generate AI brief right now');
             }
@@ -613,6 +628,7 @@ export default function DoctorSchedule() {
                 .join(' ');
             if (transcript) {
                 setNotes((prev) => (prev ? `${prev}\n${transcript}` : transcript));
+                setAiDraftUsed(true);
             }
         };
         recognition.onerror = () => setIsDictating(false);
@@ -665,6 +681,7 @@ export default function DoctorSchedule() {
                     return { ...s, inStock };
                 });
                 setAiResult({ ...result, suggestions: suggestionsWithStock });
+                setAiDraftUsed(true);
             } else {
                 setAiResult({ _error: 'api_error' });
             }
@@ -704,6 +721,7 @@ export default function DoctorSchedule() {
                 const type = file.type.includes('image') ? 'lab_result' : 'xray';
                 const result = await analyzeMedicalImage(base64, type);
                 setImageAnalysis(result);
+                setAiDraftUsed(true);
             } catch (err) {
                 console.error(err);
             } finally {
@@ -721,12 +739,23 @@ export default function DoctorSchedule() {
 
     const handleFinishExam = async () => {
         if (!examModal.data) return;
+        if (aiDraftUsed && !clinicianVerified) {
+            toast.error(
+                isAr
+                    ? 'يرجى تأكيد مراجعة الطبيب لمسودات الذكاء الاصطناعي والروشتة قبل الحفظ.'
+                    : 'Please confirm physician review of all AI drafts and prescriptions before saving.'
+            );
+            return;
+        }
         try {
             await update(ref(db, `appointments/${examModal.data.id}`), {
                 status: 'completed',
                 doctorNotes: notes,
                 prescriptions: prescription.filter(p => p.name),
                 vitals: vitalsForm,
+                aiDraftUsed,
+                clinicianVerified: true,
+                clinicianVerifiedAt: new Date().toISOString(),
             });
 
             const newVitalEntry = {
@@ -1135,23 +1164,30 @@ export default function DoctorSchedule() {
                             <div className="flex items-center gap-2">
                                 <span className="material-symbols-outlined text-cyan-700 dark:text-cyan-400 text-xl" aria-hidden="true">summarize</span>
                                 <h4 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                                    {isAr ? 'ملخص ما قبل الزيارة (Intake & AI Brief)' : 'Pre-Visit Intake & AI Brief'}
+                                    {isAr ? 'ملخص ما قبل الزيارة (مسودة AI خاضعة للمراجعة)' : 'Pre-Visit Intake & AI Draft Brief'}
                                 </h4>
                             </div>
-                            <button
-                                type="button"
-                                onClick={handleGenerateBrief}
-                                disabled={loadingBrief}
-                                className="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60"
-                            >
-                                {loadingBrief ? (
-                                    <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                ) : (
-                                    <span className="material-symbols-outlined text-base" aria-hidden="true">auto_awesome</span>
-                                )}
-                                <span>{isAr ? 'توليد ملخص AI قبل الكشف' : 'Generate Pre-Visit AI Brief'}</span>
-                            </button>
+                            {proEnabled && (
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateBrief}
+                                    disabled={loadingBrief}
+                                    className="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-60"
+                                >
+                                    {loadingBrief ? (
+                                        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    ) : (
+                                        <span className="material-symbols-outlined text-base" aria-hidden="true">auto_awesome</span>
+                                    )}
+                                    <span>{isAr ? 'توليد مسودة ملخص AI' : 'Generate AI Draft Brief'}</span>
+                                </button>
+                            )}
                         </div>
+                        {!proEnabled && (
+                            <ProUpsellNotice
+                                featureName={isAr ? 'مسودات AI قبل الكشف وVoice-to-SOAP' : 'AI Pre-Visit Briefs & Voice-to-SOAP'}
+                            />
+                        )}
 
                         {examModal.data?.intake && (
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
@@ -1223,8 +1259,9 @@ export default function DoctorSchedule() {
                         </div>
                         <button
                             type="button"
+                            disabled={!proEnabled}
                             onClick={toggleVoiceDictation}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50 ${
                                 isDictating
                                     ? 'bg-red-600 text-white animate-pulse'
                                     : 'bg-cyan-50 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 hover:bg-cyan-700 hover:text-white'
@@ -1236,7 +1273,7 @@ export default function DoctorSchedule() {
                             <span>
                                 {isDictating
                                     ? (isAr ? 'إيقاف الإملاء' : 'Stop Dictation')
-                                    : (isAr ? 'إملاء صوتي (Voice-to-SOAP)' : 'Voice-to-SOAP')}
+                                    : (isAr ? 'مسودة Voice-to-SOAP (Pro)' : 'Voice-to-SOAP Draft (Pro)')}
                             </span>
                         </button>
                     </div>
@@ -1291,17 +1328,21 @@ export default function DoctorSchedule() {
                         </div>
                     </div>
 
-                    {/* Gemini Clinical Decision Support */}
-                    <div className="bg-slate-900 dark:bg-slate-950 rounded-2xl p-6 text-white shadow-xl border border-cyan-600/20 space-y-5">
+                    {/* Gemini Clinical Decision Support (Doctor-Reviewed Drafts Only) */}
+                    {proEnabled && (
+                    <div className="bg-slate-900 dark:bg-slate-950 rounded-2xl p-6 text-white shadow-xl border border-cyan-600/20 space-y-4">
+                        <AIDraftBanner compact />
                         <div className="flex flex-wrap justify-between items-center gap-3">
                             <div className="flex items-center gap-3">
                                 <div className="w-11 h-11 bg-cyan-500/15 rounded-xl flex items-center justify-center border border-cyan-500/30">
                                     <span className="material-symbols-outlined text-cyan-400">auto_awesome</span>
                                 </div>
                                 <div>
-                                    <h4 className="font-extrabold text-base">NMU Clinic AI Copilot</h4>
+                                    <h4 className="font-extrabold text-base">
+                                        {isAr ? 'مساعد المسودات السريرية (AI Draft)' : 'AI Clinical Draft Copilot'}
+                                    </h4>
                                     <p className="text-[11px] text-slate-400">
-                                        {isAr ? 'مساعد القرار السريري واقتراح الروشتات' : 'Clinical Decision Support & Rx Suggestions'}
+                                        {isAr ? 'مسودة مقترحة تتطلب مراجعة واعتماد الطبيب المختص' : 'Doctor-reviewed drafts only — never autonomous medical advice'}
                                     </p>
                                 </div>
                             </div>
@@ -1415,6 +1456,7 @@ export default function DoctorSchedule() {
                             </div>
                         )}
                     </div>
+                    )}
 
                     <PrescriptionSection
                         prescription={prescription}
@@ -1427,6 +1469,22 @@ export default function DoctorSchedule() {
                         setSwappingIdx={setSwappingIdx}
                         isAr={isAr}
                     />
+
+                    {aiDraftUsed && (
+                        <label className="flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={clinicianVerified}
+                                onChange={(e) => setClinicianVerified(e.target.checked)}
+                                className="mt-0.5 w-4 h-4 rounded border-amber-400 text-[#2E7EB8] focus:ring-[#2E7EB8]"
+                            />
+                            <span className="text-xs font-bold text-amber-900 dark:text-amber-200 leading-relaxed">
+                                {isAr
+                                    ? 'أقر كطبيب مرخص بأنني راجعت وتحققت سريرياً من جميع الملاحظات ومسودات الذكاء الاصطناعي والروشتة الدوائية قبل الاعتماد والحفظ.'
+                                    : 'Physician Attestation: I have clinically reviewed and verified all notes, AI-generated drafts, and prescriptions before signing and saving.'}
+                            </span>
+                        </label>
+                    )}
 
                     <div className="flex flex-col sm:flex-row gap-3">
                         <button

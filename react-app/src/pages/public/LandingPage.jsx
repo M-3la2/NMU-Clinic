@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import ThemeToggle from '../../components/ThemeToggle';
 import LanguageToggle from '../../components/LanguageToggle';
+import { PLAN_TIERS } from '../../services/tenantConfig';
 
 const PORTALS = [
     {
@@ -131,6 +132,9 @@ export default function LandingPage() {
                         </a>
                         <a href="#capabilities" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors">
                             {isAr ? 'المميزات' : 'Capabilities'}
+                        </a>
+                        <a href="#pricing" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors">
+                            {isAr ? 'الباقات والأسعار' : 'Pricing'}
                         </a>
                         <Link to="/display" className="hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors">
                             {isAr ? 'شاشة الانتظار' : 'Waiting TV'}
@@ -399,6 +403,87 @@ export default function LandingPage() {
                             </p>
                         </div>
                     ))}
+                </div>
+            </section>
+
+            {/* Commercial SaaS Pricing — Sell the Core First, Upsell AI Pro */}
+            <section id="pricing" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-10">
+                <div className="max-w-2xl">
+                    <span className="inline-block px-3 py-1 rounded-full bg-[#EAF4FB] dark:bg-sky-950/60 text-[#1E6FA8] dark:text-sky-300 text-xs font-bold mb-3">
+                        {isAr ? 'خطط مرنة لكل عيادة' : 'Transparent Clinic Pricing'}
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                        {isAr ? 'ابدأ بالأساسيات التشغيلية، وارتقِ بمساعد AI وقتما تشاء' : 'Start with Core Clinic Operations, Upsell AI Drafts When Ready'}
+                    </h2>
+                    <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+                        {isAr
+                            ? 'جميع ميزات الذكاء الاصطناعي في باقة Pro مصممة كمسودات خاضعة لمراجعة واعتماد الطبيب المختص فقط.'
+                            : 'All Pro AI capabilities generate doctor-reviewed drafts only—never autonomous medical advice.'}
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {['base', 'pro', 'enterprise'].map((key) => {
+                        const tier = PLAN_TIERS[key];
+                        const isPro = key === 'pro';
+                        return (
+                            <div
+                                key={key}
+                                className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 border ${
+                                    isPro
+                                        ? 'bg-white dark:bg-slate-900 border-[#2E7EB8] ring-2 ring-[#2E7EB8]/20 shadow-lg'
+                                        : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 shadow-xs'
+                                }`}
+                            >
+                                <div className="space-y-4">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                                            {isAr ? tier.nameAr : tier.nameEn}
+                                        </h3>
+                                        {isPro && (
+                                            <span className="px-2.5 py-0.5 rounded-full bg-[#2E7EB8] text-white text-[10px] font-bold uppercase">
+                                                {isAr ? 'الأكثر طلباً' : 'Pro Upsell'}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <div className="flex items-baseline gap-1.5">
+                                        <span className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                                            {tier.priceEgp ? `${tier.priceEgp.toLocaleString()} EGP` : isAr ? 'مخصص' : 'Custom'}
+                                        </span>
+                                        {tier.priceEgp && (
+                                            <span className="text-xs font-semibold text-slate-500">
+                                                {isAr ? '/ شهرياً' : '/ month'}
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <ul className="space-y-2.5 pt-2">
+                                        {(isAr ? tier.featuresAr : tier.featuresEn).map((feat, idx) => (
+                                            <li key={idx} className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300">
+                                                <span className="material-symbols-outlined text-[#28B485] text-lg shrink-0 mt-0.5" aria-hidden="true">
+                                                    check_circle
+                                                </span>
+                                                <span>{feat}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+
+                                <Link
+                                    to="/login"
+                                    className={`w-full h-11 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-colors ${
+                                        isPro
+                                            ? 'bg-[#2E7EB8] hover:bg-[#24699C] text-white'
+                                            : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white'
+                                    }`}
+                                >
+                                    <span>{isAr ? 'ابدأ التجربة الآن' : 'Get Started'}</span>
+                                    <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                                </Link>
+                            </div>
+                        );
+                    })}
                 </div>
             </section>
 

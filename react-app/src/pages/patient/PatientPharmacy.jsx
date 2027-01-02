@@ -8,6 +8,7 @@ import Modal from '../../components/Modal';
 import { Card, Button, EmptyState, Skeleton } from '../../components/ui';
 import { getSymptomRecommendations } from '../../services/ai_service';
 import { generatePrescriptionPDF } from '../../utils/pdfGenerator';
+import { AIDraftBanner } from '../../components/AIDraftBanner';
 import toast from 'react-hot-toast';
 
 const getStatusConfig = (status, isAr) => {
@@ -607,10 +608,11 @@ export default function PatientPharmacy() {
             <Modal
                 isOpen={showAi}
                 onClose={() => setShowAi(false)}
-                title={isAr ? 'المساعد الطبي الذكي' : 'AI Symptom Assistant'}
+                title={isAr ? 'معلومات الأعراض الإرشادية (AI)' : 'General Wellness & Symptom Info'}
                 maxWidth="max-w-2xl"
             >
-                <div className="space-y-6">
+                <div className="space-y-5">
+                    <AIDraftBanner variant="patient" />
                     <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/70 dark:border-slate-800">
                         <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">
                             {isAr ? 'بماذا تشعر الآن؟ (اشرح الأعراض بالتفصيل)' : 'How are you feeling? (Describe your symptoms)'}
