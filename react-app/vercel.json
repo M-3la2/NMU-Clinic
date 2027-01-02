@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/whatsapp-reminders",
-      "schedule": "*/30 * * * *"
+      "schedule": "0 8 * * *"
     }
   ],
   "rewrites": [

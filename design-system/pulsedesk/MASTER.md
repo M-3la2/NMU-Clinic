@@ -6,7 +6,7 @@
 
 ---
 
-**Project:** NMU Clinic
+**Project:** PulseDesk
 **Generated:** 2026-12-25 09:56:59
 **Category:** Healthcare App
 **Token files:** `tokens.json` (W3C Design Tokens Community Group JSON).

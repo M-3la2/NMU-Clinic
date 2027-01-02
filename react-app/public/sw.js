@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nmu-clinic-v1';
+const CACHE_NAME = 'pulsedesk-v1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

@@ -9,16 +9,16 @@
 *Run your entire clinic in one bilingual (**Arabic RTL & English LTR**) workspace — powered by **Supabase PostgreSQL (Multi-Tenant RLS)**, **Realtime Sync**, and **Doctor-Reviewed AI Clinical Drafts**.*
 
 <p>
-  <a href="https://github.com/M-3la2/NMU-Clinic/stargazers">
-    <img src="https://img.shields.io/github/stars/M-3la2/NMU-Clinic?style=for-the-badge&color=2E7EB8&logo=github" alt="GitHub Stars" />
+  <a href="https://github.com/M-3la2/PulseDesk/stargazers">
+    <img src="https://img.shields.io/github/stars/M-3la2/PulseDesk?style=for-the-badge&color=2E7EB8&logo=github" alt="GitHub Stars" />
   </a>
-  <a href="https://github.com/M-3la2/NMU-Clinic/network/members">
-    <img src="https://img.shields.io/github/forks/M-3la2/NMU-Clinic?style=for-the-badge&color=28B485&logo=github" alt="GitHub Forks" />
+  <a href="https://github.com/M-3la2/PulseDesk/network/members">
+    <img src="https://img.shields.io/github/forks/M-3la2/PulseDesk?style=for-the-badge&color=28B485&logo=github" alt="GitHub Forks" />
   </a>
-  <a href="https://github.com/M-3la2/NMU-Clinic/issues">
-    <img src="https://img.shields.io/github/issues/M-3la2/NMU-Clinic?style=for-the-badge&color=D97706&logo=github" alt="GitHub Issues" />
+  <a href="https://github.com/M-3la2/PulseDesk/issues">
+    <img src="https://img.shields.io/github/issues/M-3la2/PulseDesk?style=for-the-badge&color=D97706&logo=github" alt="GitHub Issues" />
   </a>
-  <a href="https://nmu-clinic-pro-2026.web.app">
+  <a href="https://pulsedesk-health.vercel.app">
     <img src="https://img.shields.io/badge/Live_Demo-Online-28B485?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
   </a>
   <a href="#-license">
@@ -46,7 +46,7 @@
 
 | 🌐 Live Production App | 📺 Live Waiting Room TV |
 | :---: | :---: |
-| **[nmu-clinic-pro-2026.web.app](https://nmu-clinic-pro-2026.web.app)** | **[nmu-clinic-pro-2026.web.app/display](https://nmu-clinic-pro-2026.web.app/display)** |
+| **[pulsedesk-health.vercel.app](https://pulsedesk-health.vercel.app)** | **[pulsedesk-health.vercel.app/display](https://pulsedesk-health.vercel.app/display)** |
 
 <br />
 
@@ -162,8 +162,8 @@ Built to **sell core clinic operations first** and upsell AI clinical drafting a
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/M-3la2/NMU-Clinic.git
-cd NMU-Clinic/react-app
+git clone https://github.com/M-3la2/PulseDesk.git
+cd PulseDesk/react-app
 
 # 2. Install dependencies
 npm install
@@ -201,8 +201,8 @@ npm run build   # Builds code-split production bundle into dist/
 ## 📂 Project Structure
 
 ```text
-NMU-Clinic/
-├── design-system/nmu-clinic/          # Design tokens (MASTER.md, tokens.json, tokens.css)
+PulseDesk/
+├── design-system/pulsedesk/           # Design tokens (MASTER.md, tokens.json, tokens.css)
 ├── docs/
 │   └── MULTI_TENANCY_MIGRATION.md     # PostgreSQL RLS, PITR backups & commercial runbook
 ├── supabase/
@@ -270,6 +270,6 @@ Distributed under the **MIT License**. See the repository for more details.
 **Built with care for modern healthcare teams by [Mohamed Alaa El-Din](https://github.com/M-3la2)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-M--3la2-181717?style=for-the-badge&logo=github)](https://github.com/M-3la2)
-[![Live Demo](https://img.shields.io/badge/Live_Platform-PulseDesk-2E7EB8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nmu-clinic-pro-2026.web.app)
+[![Live Demo](https://img.shields.io/badge/Live_Platform-PulseDesk-2E7EB8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://pulsedesk-health.vercel.app)
 
 </div>

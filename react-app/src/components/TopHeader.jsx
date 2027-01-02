@@ -7,7 +7,7 @@ import NotificationBell from './NotificationBell';
 
 const BRANCHES = [
     { id: 'main-a', en: 'Main Branch - Clinic A', ar: 'الفرع الرئيسي - عيادة أ' },
-    { id: 'nmu-b', en: 'New Mansoura - Clinic B', ar: 'المنصورة الجديدة - عيادة ب' },
+    { id: 'branch-b', en: 'Branch B - Outpatient', ar: 'الفرع الثاني - العيادات الخارجية' },
     { id: 'telehealth', en: 'Telehealth Hub', ar: 'مركز الاستشارات عن بُعد' },
 ];
 
