@@ -205,7 +205,7 @@ export default function LandingPage() {
                                 <div className="flex items-center gap-2">
                                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                                     <span className="text-xs font-bold text-cyan-200">
-                                        {isAr ? 'بيئة تشغيل حية — Firebase Cloud' : 'Live Production Environment'}
+                                        {isAr ? 'بيئة تشغيل حية — Supabase Cloud' : 'Live Production Environment — Supabase Cloud'}
                                     </span>
                                 </div>
                                 <span className="text-[11px] font-semibold text-slate-400 tabular-nums">v2.0 EHR</span>
@@ -367,8 +367,8 @@ export default function LandingPage() {
                             icon: 'shield_lock',
                             titleAr: 'أمان وصلاحيات دقيقة',
                             titleEn: 'Role-Based Security',
-                            descAr: 'قواعد Firebase محكمة، سجل مراجعة أمني، ووكيل AI خادمي لحماية المفاتيح.',
-                            descEn: 'Firebase security rules, full audit trail, and server-side AI proxy.',
+                            descAr: 'عزل كامل بقواعد Supabase PostgreSQL RLS، سجل مراجعة أمني، ووكيل AI خادمي لحماية المفاتيح.',
+                            descEn: 'Strict Supabase PostgreSQL RLS isolation, full audit trail, and server-side AI proxy.',
                         },
                         {
                             icon: 'install_mobile',

@@ -2,7 +2,7 @@ import { db } from '../firebase';
 import { ref, push } from "../services/supabaseDb";
 
 /**
- * Records a structured clinical/operational audit event to Firebase Realtime Database.
+ * Records a structured clinical/operational audit event to Supabase PostgreSQL.
  */
 export async function logAuditEvent({ action, actorName, actorRole, target, details }) {
     try {
