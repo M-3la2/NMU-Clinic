@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { db } from '../../firebase';
-import { ref, get, onValue, update, push } from 'firebase/database';
+import { ref, get, onValue, update, push } from "../../services/supabaseDb";
 import { useLanguage } from '../../contexts/LanguageContext';
 import {
     XAxis,

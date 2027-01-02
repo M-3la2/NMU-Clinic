@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../firebase';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue } from "../../services/supabaseDb";
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Badge, Button, Card, EmptyState, Skeleton } from '../../components/ui';
 

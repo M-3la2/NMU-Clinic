@@ -1,7 +1,7 @@
 import * as gemini from './gemini';
 import * as llama from './ai_llama';
 import { db } from '../firebase';
-import { ref, onValue, set } from 'firebase/database';
+import { ref, onValue, set } from "./supabaseDb";
 
 let activeProvider = 'gemini';
 

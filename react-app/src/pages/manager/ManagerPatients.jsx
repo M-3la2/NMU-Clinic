@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../firebase';
-import { ref, get, update, remove } from 'firebase/database';
+import { ref, get, update, remove } from "../../services/supabaseDb";
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../contexts/LanguageContext';
 import ViewPatientModal from '../../components/ViewPatientModal';

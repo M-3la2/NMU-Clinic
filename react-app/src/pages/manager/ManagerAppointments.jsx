@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { db } from '../../firebase';
-import { ref, get, remove, update, push, onValue } from 'firebase/database';
+import { ref, get, remove, update, push, onValue } from "../../services/supabaseDb";
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { logAuditEvent } from '../../utils/auditLog';

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { db } from '../../firebase';
-import { ref, update, onValue, get, push } from 'firebase/database';
+import { ref, update, onValue, get, push } from "../../services/supabaseDb";
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';

@@ -1,14 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { auth, db } from '../../firebase';
-import {
-    signInWithEmailAndPassword,
-    setPersistence,
-    browserLocalPersistence,
-    browserSessionPersistence,
-    sendPasswordResetEmail,
-} from 'firebase/auth';
-import { ref, get, set } from 'firebase/database';
+import { supabase } from '../../supabase';
+import { setActiveClinicId } from '../../services/supabaseDb';
 import toast from 'react-hot-toast';
 import ThemeToggle from '../../components/ThemeToggle';
 import LanguageToggle from '../../components/LanguageToggle';
@@ -33,7 +26,10 @@ export default function Login() {
             return;
         }
         try {
-            await sendPasswordResetEmail(auth, trimmed);
+            const { error: resetErr } = await supabase.auth.resetPasswordForEmail(trimmed, {
+                redirectTo: `${window.location.origin}/login`,
+            });
+            if (resetErr) throw resetErr;
             toast.success(isAr ? 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني' : 'Password reset link sent to your email');
         } catch (err) {
             console.error(err);
@@ -49,14 +45,23 @@ export default function Login() {
         const normalizedEmail = email.toLowerCase().trim();
 
         try {
-            await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-            const userCredential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
-            const user = userCredential.user;
+            const { data: authData, error: signInErr } = await supabase.auth.signInWithPassword({
+                email: normalizedEmail,
+                password,
+            });
+            if (signInErr) throw signInErr;
 
-            const userRef = ref(db, 'users/' + user.uid);
-            const snapshot = await get(userRef);
+            const user = authData.user;
+            const { data: profile, error: profErr } = await supabase
+                .from('profiles')
+                .select('role, clinic_id')
+                .eq('id', user.id)
+                .maybeSingle();
 
-            const role = snapshot.exists() ? snapshot.val().role : null;
+            if (profErr) throw profErr;
+
+            if (profile?.clinic_id) setActiveClinicId(profile.clinic_id);
+            const role = profile?.role || null;
 
             if (role === 'doctor') navigate('/doctor/dashboard');
             else if (role === 'manager') navigate('/manager/dashboard');
@@ -73,27 +78,27 @@ export default function Login() {
 
     const highlights = isAr
         ? [
-              { icon: 'clinical_notes', title: 'ملفات طبية موحدة', desc: 'وصول سريع لتاريخ المريض، العلامات الحيوية، والوصفات.' },
-              { icon: 'shield_with_heart', title: 'فحص التعارضات الدوائية', desc: 'تنبيهات ذكية لحظية لحماية سلامة المرضى أثناء الكشف.' },
+              { icon: 'clinical_notes', title: 'ملفات طبية موحدة (PostgreSQL)', desc: 'قاعدة بيانات علائقية معزولة لكل عيادة مع Row-Level Security.' },
+              { icon: 'shield_with_heart', title: 'فحص التعارضات الدوائية', desc: 'مسودات ذكية تخضع لمراجعة واعتماد الطبيب المختص.' },
               { icon: 'local_pharmacy', title: 'إدارة الصيدلية والمخزون', desc: 'ربط مباشر بين روشتات الأطباء وطلبات التوصيل.' },
           ]
         : [
-              { icon: 'clinical_notes', title: 'Unified Clinical Records', desc: 'Instant access to patient history, vitals, and prescriptions.' },
-              { icon: 'shield_with_heart', title: 'Drug Safety Checks', desc: 'Real-time interaction alerts during doctor consultations.' },
-              { icon: 'local_pharmacy', title: 'Integrated Pharmacy', desc: 'Seamless handoff from prescriptions to inventory and delivery.' },
+              { icon: 'clinical_notes', title: 'Multi-Tenant PostgreSQL EHR', desc: 'Relational clinic database with strict per-clinic Row-Level Security.' },
+              { icon: 'shield_with_heart', title: 'Doctor-Reviewed AI Drafts', desc: 'Voice-to-SOAP & drug interaction drafts verified by licensed physicians.' },
+              { icon: 'local_pharmacy', title: 'Integrated Pharmacy & Billing', desc: 'Seamless handoff from prescriptions to invoices and doctor commissions.' },
           ];
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0b1120] grid lg:grid-cols-12 transition-colors duration-200">
+        <div className="min-h-screen bg-[#F3F6FA] dark:bg-[#090F1A] grid lg:grid-cols-12 transition-colors duration-200">
             {/* Brand / Clinical Trust Panel */}
-            <section className="hidden lg:flex lg:col-span-5 xl:col-span-6 bg-gradient-to-br from-cyan-900 via-cyan-800 to-slate-900 text-white p-12 xl:p-16 flex-col justify-between relative overflow-hidden">
+            <section className="hidden lg:flex lg:col-span-5 xl:col-span-6 bg-gradient-to-br from-[#1B5C87] via-[#2E7EB8] to-slate-900 text-white p-12 xl:p-16 flex-col justify-between relative overflow-hidden">
                 <div className="relative z-10 flex items-center gap-3">
                     <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs border border-white/15 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-2xl text-cyan-200" aria-hidden="true">local_hospital</span>
+                        <span className="material-symbols-outlined text-2xl text-sky-100" aria-hidden="true">local_hospital</span>
                     </div>
                     <div>
                         <p className="text-lg font-extrabold tracking-tight">NMU Clinic</p>
-                        <p className="text-xs text-cyan-200/80 font-medium">
+                        <p className="text-xs text-sky-100/80 font-medium">
                             {isAr ? 'منصة الإدارة السريرية المتكاملة' : 'Integrated Clinical Management'}
                         </p>
                     </div>
@@ -103,7 +108,7 @@ export default function Login() {
                     <div>
                         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold mb-4">
                             <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                            {isAr ? 'رعاية صحية دقيقة وموثوقة' : 'Precision Healthcare Platform'}
+                            {isAr ? 'مدعوم بـ Supabase PostgreSQL' : 'Powered by Supabase PostgreSQL'}
                         </span>
                         <h2 className="text-3xl xl:text-4xl font-extrabold leading-tight tracking-tight">
                             {isAr
@@ -118,19 +123,19 @@ export default function Login() {
                                 key={item.icon}
                                 className="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10"
                             >
-                                <div className="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-200 flex items-center justify-center shrink-0">
+                                <div className="w-10 h-10 rounded-xl bg-sky-400/20 text-sky-100 flex items-center justify-center shrink-0">
                                     <span className="material-symbols-outlined text-xl" aria-hidden="true">{item.icon}</span>
                                 </div>
                                 <div>
                                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                                    <p className="text-xs text-cyan-100/75 mt-0.5 leading-relaxed">{item.desc}</p>
+                                    <p className="text-xs text-sky-100/75 mt-0.5 leading-relaxed">{item.desc}</p>
                                 </div>
                             </div>
                         ))}
                     </div>
                 </div>
 
-                <p className="relative z-10 text-xs text-cyan-200/60">
+                <p className="relative z-10 text-xs text-sky-100/60">
                     © {new Date().getFullYear()} NMU Clinic Healthcare Systems
                 </p>
             </section>
@@ -139,7 +144,7 @@ export default function Login() {
             <section className="lg:col-span-7 xl:col-span-6 flex flex-col justify-between p-6 sm:p-10">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 lg:hidden">
-                        <div className="w-9 h-9 rounded-xl bg-cyan-700 text-white flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-[#2E7EB8] text-white flex items-center justify-center">
                             <span className="material-symbols-outlined text-xl" aria-hidden="true">local_hospital</span>
                         </div>
                         <span className="font-extrabold text-slate-900 dark:text-white">NMU Clinic</span>
@@ -190,7 +195,7 @@ export default function Login() {
                                     autoComplete="email"
                                     dir="ltr"
                                     placeholder="name@nmuclinic.com"
-                                    className="w-full h-12 ps-11 pe-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm font-medium focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none transition-colors"
+                                    className="w-full h-12 ps-11 pe-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm font-medium focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none transition-colors"
                                 />
                             </div>
                         </div>
@@ -203,7 +208,7 @@ export default function Login() {
                                 <button
                                     type="button"
                                     onClick={handleResetPassword}
-                                    className="text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:underline"
+                                    className="text-xs font-semibold text-[#2E7EB8] dark:text-sky-400 hover:underline"
                                 >
                                     {isAr ? 'نسيت كلمة المرور؟' : 'Forgot password?'}
                                 </button>
@@ -221,7 +226,7 @@ export default function Login() {
                                     autoComplete="current-password"
                                     dir="ltr"
                                     placeholder="••••••••"
-                                    className="w-full h-12 ps-11 pe-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm font-medium focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none transition-colors"
+                                    className="w-full h-12 ps-11 pe-12 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm font-medium focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none transition-colors"
                                 />
                                 <button
                                     type="button"
@@ -241,7 +246,7 @@ export default function Login() {
                                 type="checkbox"
                                 checked={rememberMe}
                                 onChange={(e) => setRememberMe(e.target.checked)}
-                                className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-cyan-700 focus:ring-cyan-600"
+                                className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-[#2E7EB8] focus:ring-[#2E7EB8]"
                             />
                             <span className="font-medium">{isAr ? 'تذكرني على هذا الجهاز' : 'Keep me signed in'}</span>
                         </label>
@@ -249,7 +254,7 @@ export default function Login() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full h-12 bg-cyan-700 hover:bg-cyan-800 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white rounded-xl text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+                            className="w-full h-12 bg-[#2E7EB8] hover:bg-[#24699C] text-white rounded-xl text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
                         >
                             {loading ? (
                                 <>

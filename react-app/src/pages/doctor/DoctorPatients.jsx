@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../../firebase';
-import { ref, get, push } from 'firebase/database';
+import { ref, get, push } from "../../services/supabaseDb";
 import ViewPatientModal from '../../components/ViewPatientModal';
 import Modal from '../../components/Modal';
 import { useAuth } from '../../contexts/AuthContext';

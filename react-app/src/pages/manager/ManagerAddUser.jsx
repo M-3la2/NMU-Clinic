@@ -1,26 +1,18 @@
 import React, { useState } from 'react';
-import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
-import { ref, set } from 'firebase/database';
-import { db } from '../../firebase';
+import { createClient } from '@supabase/supabase-js';
+import { ref, set } from '../../services/supabaseDb';
+import { db } from '../../services/supabaseDb';
 import toast from 'react-hot-toast';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { logAuditEvent } from '../../utils/auditLog';
 import { Button, Card } from '../../components/ui';
 
-const firebaseConfig = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-};
-
-const secondaryApp =
-    getApps().find((a) => a.name === 'SecondaryApp') || initializeApp(firebaseConfig, 'SecondaryApp');
-const secondaryAuth = getAuth(secondaryApp);
+// Isolated non-persisting Supabase client so creating a new user doesn't overwrite the manager's active session
+const signupClient = createClient(
+    import.meta.env.VITE_SUPABASE_URL,
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY,
+    { auth: { persistSession: false, autoRefreshToken: false } }
+);
 
 export default function ManagerAddUser() {
     const { language } = useLanguage();
@@ -41,27 +33,28 @@ export default function ManagerAddUser() {
         setLoading(true);
 
         try {
-            const userCredential = await createUserWithEmailAndPassword(
-                secondaryAuth,
-                formData.email.trim(),
-                formData.password
-            );
-            const user = userCredential.user;
+            const { data: signUpData, error: signUpErr } = await signupClient.auth.signUp({
+                email: formData.email.trim(),
+                password: formData.password,
+                options: {
+                    data: { full_name: formData.fullName.trim(), role: formData.role },
+                },
+            });
+            if (signUpErr) throw signUpErr;
+
+            const newUserId = signUpData.user?.id;
+            if (!newUserId) throw new Error('User ID not returned');
 
             const userData = {
                 fullName: formData.fullName.trim(),
                 email: formData.email.trim(),
                 role: formData.role,
                 phone: formData.phone.trim(),
-                createdAt: new Date().toISOString(),
+                specialization: formData.role === 'doctor' ? formData.specialization.trim() : '',
             };
 
-            if (formData.role === 'doctor') {
-                userData.specialization = formData.specialization.trim();
-            }
+            await set(ref(db, 'users/' + newUserId), userData);
 
-            await set(ref(db, 'users/' + user.uid), userData);
-            await secondaryAuth.signOut();
             await logAuditEvent({
                 action: 'user_created',
                 actorName: 'Manager',
@@ -112,7 +105,7 @@ export default function ManagerAddUser() {
                                     onClick={() => setFormData({ ...formData, role: 'patient' })}
                                     className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors ${
                                         formData.role === 'patient'
-                                            ? 'bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-400 shadow-xs'
+                                            ? 'bg-white dark:bg-slate-900 text-[#2E7EB8] dark:text-sky-400 shadow-xs'
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                                     }`}
                                 >
@@ -123,7 +116,7 @@ export default function ManagerAddUser() {
                                     onClick={() => setFormData({ ...formData, role: 'doctor' })}
                                     className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors ${
                                         formData.role === 'doctor'
-                                            ? 'bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-400 shadow-xs'
+                                            ? 'bg-white dark:bg-slate-900 text-[#2E7EB8] dark:text-sky-400 shadow-xs'
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                                     }`}
                                 >
@@ -134,7 +127,7 @@ export default function ManagerAddUser() {
                                     onClick={() => setFormData({ ...formData, role: 'receptionist' })}
                                     className={`flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors ${
                                         formData.role === 'receptionist'
-                                            ? 'bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-400 shadow-xs'
+                                            ? 'bg-white dark:bg-slate-900 text-[#2E7EB8] dark:text-sky-400 shadow-xs'
                                             : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                                     }`}
                                 >
@@ -154,7 +147,7 @@ export default function ManagerAddUser() {
                                 value={formData.fullName}
                                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                                 placeholder={isAr ? 'أدخل الاسم الكامل' : 'Enter full name'}
-                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
+                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
                             />
                         </div>
 
@@ -170,7 +163,7 @@ export default function ManagerAddUser() {
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 placeholder="example@nmuclinic.com"
                                 dir="ltr"
-                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
+                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
                             />
                         </div>
 
@@ -187,7 +180,7 @@ export default function ManagerAddUser() {
                                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                                 placeholder={isAr ? '6 أحرف على الأقل' : 'Minimum 6 characters'}
                                 dir="ltr"
-                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
+                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
                             />
                         </div>
 
@@ -203,7 +196,7 @@ export default function ManagerAddUser() {
                                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                 placeholder="010XXXXXXXX"
                                 dir="ltr"
-                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
+                                className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
                             />
                         </div>
 
@@ -219,7 +212,7 @@ export default function ManagerAddUser() {
                                     value={formData.specialization}
                                     onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
                                     placeholder={isAr ? 'مثال: استشاري قلب وأوعية دموية' : 'e.g. Cardiology Consultant'}
-                                    className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
+                                    className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
                                 />
                             </div>
                         )}

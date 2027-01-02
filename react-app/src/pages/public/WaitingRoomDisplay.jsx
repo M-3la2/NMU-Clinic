@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../firebase';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue } from "../../services/supabaseDb";
 import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function WaitingRoomDisplay() {

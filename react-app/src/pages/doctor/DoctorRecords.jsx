@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { db } from '../../firebase';
-import { ref, get } from 'firebase/database';
+import { ref, get } from "../../services/supabaseDb";
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import AISearch from '../../components/AISearch';

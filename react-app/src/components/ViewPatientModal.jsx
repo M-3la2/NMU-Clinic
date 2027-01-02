@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { db } from '../firebase';
-import { ref, get, push } from 'firebase/database';
+import { ref, get, push } from "../services/supabaseDb";
 import { useLanguage } from '../contexts/LanguageContext';
 import toast from 'react-hot-toast';
 

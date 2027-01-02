@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth, db } from '../firebase';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { ref, get } from 'firebase/database';
+import { supabase } from '../supabase';
+import { setActiveClinicId } from '../services/supabaseDb';
 
 const AuthContext = createContext();
 
@@ -14,13 +13,13 @@ function AppLoadingScreen() {
         <div
             role="status"
             aria-busy="true"
-            className="min-h-screen bg-slate-50 dark:bg-[#0b1120] flex flex-col items-center justify-center gap-4 p-6"
+            className="min-h-screen bg-[#F3F6FA] dark:bg-[#090F1A] flex flex-col items-center justify-center gap-4 p-6"
         >
-            <div className="w-14 h-14 rounded-2xl bg-cyan-700 text-white flex items-center justify-center shadow-md">
-                <span className="material-symbols-outlined text-3xl" aria-hidden="true">local_hospital</span>
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2E86AB] to-[#24B493] text-white flex items-center justify-center shadow-md">
+                <span className="material-symbols-outlined text-2xl" aria-hidden="true">local_hospital</span>
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300 text-sm font-semibold">
-                <span className="w-4 h-4 border-2 border-cyan-600/30 border-t-cyan-600 rounded-full animate-spin" />
+                <span className="w-4 h-4 border-2 border-[#2E7EB8]/30 border-t-[#2E7EB8] rounded-full animate-spin" />
                 <span>NMU Clinic</span>
             </div>
         </div>
@@ -33,36 +32,78 @@ export function AuthProvider({ children }) {
     const [userProfile, setUserProfile] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    const loadUserProfile = async (supaUser) => {
+        if (!supaUser || !supabase) {
+            setActiveClinicId(null);
+            setCurrentUser(null);
+            setUserRole(null);
+            setUserProfile(null);
+            return;
+        }
+
+        try {
+            const { data } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', supaUser.id)
+                .maybeSingle();
+
+            if (data) {
+                setActiveClinicId(data.clinic_id);
+                setUserRole(data.role);
+                setUserProfile({
+                    id: data.id,
+                    clinicId: data.clinic_id,
+                    role: data.role,
+                    fullName: data.full_name,
+                    email: data.email,
+                    phone: data.phone || '',
+                    specialization: data.specialization || '',
+                    commissionRate: Number(data.commission_rate ?? 30),
+                    allergies: data.allergies || '',
+                    chronicConditions: data.chronic_conditions || '',
+                    birthDate: data.birth_date || '',
+                    address: data.address || '',
+                    bio: data.bio || '',
+                });
+            }
+            // Expose `.uid` alias alongside `.id` for full compatibility across all pages
+            setCurrentUser({ ...supaUser, uid: supaUser.id });
+        } catch (error) {
+            console.error('Error loading Supabase profile:', error);
+        }
+    };
+
     useEffect(() => {
-        // Clear any legacy client-side mock session
         localStorage.removeItem('mockUser');
 
-        const unsubscribe = onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                try {
-                    const snapshot = await get(ref(db, 'users/' + user.uid));
-                    if (snapshot.exists()) {
-                        const data = snapshot.val();
-                        setUserRole(data.role);
-                        setUserProfile(data);
-                    }
-                    setCurrentUser(user);
-                } catch (error) {
-                    console.error('Error fetching user data', error);
-                }
-            } else {
-                setCurrentUser(null);
-                setUserRole(null);
-                setUserProfile(null);
-            }
+        if (!supabase) {
             setLoading(false);
+            return;
+        }
+
+        let mounted = true;
+        supabase.auth.getSession().then(async ({ data: { session } }) => {
+            if (!mounted) return;
+            await loadUserProfile(session?.user || null);
+            if (mounted) setLoading(false);
         });
 
-        return unsubscribe;
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+            if (!mounted) return;
+            await loadUserProfile(session?.user || null);
+            if (mounted) setLoading(false);
+        });
+
+        return () => {
+            mounted = false;
+            subscription.unsubscribe();
+        };
     }, []);
 
     const logout = async () => {
-        await signOut(auth);
+        if (supabase) await supabase.auth.signOut();
+        setActiveClinicId(null);
         setCurrentUser(null);
         setUserRole(null);
         setUserProfile(null);

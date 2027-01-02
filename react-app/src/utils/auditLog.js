@@ -1,5 +1,5 @@
 import { db } from '../firebase';
-import { ref, push } from 'firebase/database';
+import { ref, push } from "../services/supabaseDb";
 
 /**
  * Records a structured clinical/operational audit event to Firebase Realtime Database.

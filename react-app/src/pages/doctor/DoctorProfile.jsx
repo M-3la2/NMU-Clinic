@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { db } from '../../firebase';
-import { ref, update } from 'firebase/database';
+import { ref, update } from "../../services/supabaseDb";
 import toast from 'react-hot-toast';
 import { Badge, Button, Card } from '../../components/ui';
 
