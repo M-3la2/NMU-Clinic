@@ -1,46 +1,59 @@
-# NMU Clinic — Clinical Management & EHR Platform
+# NMU Clinic — Multi-Tenant Clinical EHR & Healthcare SaaS
 
-A modern, bilingual (**Arabic RTL / English LTR**) multi-role healthcare SaaS platform built with **React 19**, **Vite**, **Tailwind CSS v4**, **Firebase Auth & Realtime Database**, **Recharts**, and **AI Clinical Decision Support** (Google Gemini & Meta Llama 3.3).
+A modern, bilingual (**Arabic RTL / English LTR**) clinical management and Electronic Health Records (EHR) SaaS platform built with **React 19**, **Vite**, **Tailwind CSS v4**, **Supabase PostgreSQL (Multi-Tenant RLS + Auth + Realtime)**, **Recharts**, and **Doctor-Reviewed AI Clinical Drafts** (Google Gemini & Meta Llama 3.3).
 
-**Live Demo:** https://nmu-clinic-pro-2026.web.app  
+**Live Application:** https://nmu-clinic-pro-2026.web.app  
 **Live Waiting Room TV Display:** https://nmu-clinic-pro-2026.web.app/display
 
 ---
 
-## Core Portals & Capabilities
+## Architecture & Commercial Readiness
 
-### 1. Manager Portal (`/manager/*`)
-* **Executive Analytics Dashboard:** 7-day revenue area chart, appointment status breakdown, live invoice activity feed, global AI provider switcher (`Gemini` / `Llama 3.3`), and AI natural-language search.
-* **Visual Multi-Doctor Calendar & OOO Blocks:** Day-view grid across doctors/rooms, patient check-in, one-click **WhatsApp Appointment Reminders**, and Out-of-Office / Room Maintenance blocks (`scheduleBlocks`) that immediately pause online booking.
-* **Doctor Commission Payroll & Daily Reconciliation:** Configurable clinician revenue-share `%`, gross vs. doctor payout vs. clinic net breakdown, 14-day daily billing reconciliation, and one-click **UTF-8 CSV exports** (Excel-ready for Arabic & English).
-* **Inventory & Pharmacy Orders:** Live stock tracking, low-stock alerts, AI drug profiles, and order fulfillment with automatic inventory deduction.
-* **Security Audit Trail (`/manager/audit-log`):** Timestamped log of critical administrative and clinical actions with search and CSV export.
-
-### 2. Doctor Portal (`/doctor/*`)
-* **Consultation Workspace & SOAP Templates:** Specialty SOAP templates (General, Cardiology, Pediatrics, Diabetes & Chronic Care) + **Voice-to-SOAP** live speech dictation (Arabic & English).
-* **Clinical Safety Guardrails:** Pinned red **Allergy & Chronic Conditions Banner**, **Pre-Visit Digital Intake Summary**, **Pre-Visit AI Patient Brief**, **AI Drug-Interaction Checker**, and Egyptian commercial drug alternatives.
-* **Telehealth & Prescriptions:** Built-in **Telehealth Video Consultation Room** (`Jitsi Meet`), one-click **Prescription Refill Approvals**, and **QR-Verified Branded PDF Prescriptions**.
-* **Persistent Lab & Radiology Vault (`/doctor/labs`):** Archive lab work and scans with automatic **Vision AI** extraction.
-* **Secure Clinical Messaging (`/doctor/messages`):** Real-time in-portal patient follow-up chat.
-
-### 3. Receptionist / Front Desk Portal (`/receptionist/*`)
-* Scoped access to **Visual Schedule & Check-In**, **Patient Directory**, **Add User**, **WhatsApp Reminders**, and **Waiting Room TV (`/display`)**—isolated from financial reports, commissions, audit logs, and system settings.
-
-### 4. Patient Portal (`/patient/*`)
-* **Conflict-Free Online Booking & Digital Intake:** Visual calendar + real-time slot-conflict protection (doctor & room), In-Person or **Telehealth Video** visits, and a **Pre-Visit Digital Intake Form** syncing allergies and symptoms directly to the doctor.
-* **Live Queue Position & Vitals Tracking:** Real-time queue position banner (`#X in line — Est. wait`), 7-day Pulse & Glucose trend chart, and active medications.
-* **Online Invoice Checkout & QR Receipts:** Pay unpaid invoices (`Card`, `Wallet / InstaPay`, `Fawry`) and download **QR-Verified PDF Receipts**.
-* **Smart Pharmacy, Lab Vault & Secure Messaging:** Order home delivery, request prescription refills, download QR PDF prescriptions, view lab reports, and message doctors in-app.
-* **Installable PWA:** Supports Add-to-Home-Screen on iOS, Android, and desktop.
+* **Multi-Tenant PostgreSQL Backend (`Supabase`):** All 14 clinical, operational, and financial tables (`clinics`, `profiles`, `appointments`, `prescriptions`, `invoices`, `lab_reports`, `audit_logs`, `health_metrics`, `products`, `pharmacy_orders`, `refill_requests`, `notifications`, `messages`, `schedule_blocks`) enforce strict per-clinic isolation via **Row-Level Security (`RLS`)** using a non-exposed `private` schema and atomic database-level double-booking prevention (`uq_doctor_slot`).
+* **AI Liability Compliance (Doctor-Reviewed Drafts Only):** Voice-to-SOAP dictation, Pre-Visit AI Briefs, Vision AI lab extraction, and Drug-Interaction Checks are explicitly labeled as **doctor-reviewed drafts**—never autonomous medical advice. Saving any consultation where an AI tool was used requires an explicit **Physician Attestation** checkbox, recorded with `ai_draft_used`, `clinician_verified`, and `clinician_verified_at`.
+* **Tiered SaaS Packaging (Base Core + Pro AI Upsell):**
+  * **Base — Clinic Core (`1,490 EGP/mo`):** Conflict-free booking & multi-room calendar, billing & doctor commission payroll, one-click bilingual WhatsApp reminders, QR-verified PDF prescriptions/receipts, Patient Portal, and Waiting Room TV.
+  * **Pro — AI Clinical Suite (`2,990 EGP/mo`):** Everything in Base + Doctor-Reviewed Voice-to-SOAP drafts, Pre-Visit AI summaries, Vision AI lab extraction, and AI Drug-Interaction Guard (live toggleable in **Settings**).
+  * **Enterprise — Multi-Branch:** Dedicated PostgreSQL clinic isolation, Point-in-Time Recovery (PITR) automated backups, multi-branch analytics, and custom domain.
 
 ---
 
-## Demo Accounts (Live Deployment)
+## Portals & Features
+
+### Clinical Command Center UI (CareSync-Inspired)
+* **Unified App Shell:** Clean clinical palette (`#F3F6FA` canvas, `#2E7EB8` clinical blue, `#28B485` health emerald), 10 standardized sidebar sections (`Dashboard`, `Appointments`, `Patients Directory`, `Electronic Health Records (EHR)`, `Doctor Schedules`, `Prescriptions & Pharmacy`, `Billing & Invoices`, `Lab Results`, `Analytics`, `Settings`), bottom-pinned clinician profile with `• Online` indicator, `Ctrl + K` global command search, clinic branch switcher, live clock, and `+ New Appointment` CTA.
+* **3-Row Command Dashboard (Doctor & Manager):**
+  1. **4 Segmented-Bar KPI Cards:** Today's Appointments, Patients in Clinic, Available Rooms & Doctors, Revenue & Billing.
+  2. **Live Appointment Queue + Patient Quick View & Vitals Panel:** Clicking any row highlights it and immediately loads the patient's 5-tile vitals strip (`BP`, `Heart Rate`, `Temp`, `SpO₂`, `Weight`), medical history & allergy chips, lab sparkline, active prescriptions, and inline actions (`View EHR`, `Check In`, `Prescribe`, `Start Consultation`).
+  3. **Clinic Capacity & Peak Hours Chart + Quick Tools (`2×2`):** Dual-series hourly patient flow / 7-day revenue chart alongside one-click `Add New Patient`, `Telehealth Call`, `Generate Prescription (QR PDF)`, and `Emergency Alert`.
+
+### 1. Doctor Portal (`/doctor/*`)
+* **Consultation Workspace:** Specialty SOAP templates (General, Cardiology, Pediatrics, Chronic Care), **Voice-to-SOAP** live speech dictation (AR/EN), pinned red **Allergy & Chronic Conditions Banner**, and **Pre-Visit Digital Intake Summary**.
+* **Doctor-Reviewed AI Drafts (Pro):** Pre-Visit AI Patient Brief, Vision AI radiology/lab draft extraction, AI Drug-Interaction Guard, Egyptian commercial drug alternatives, and mandatory clinician sign-off.
+* **Telehealth & Prescriptions:** Embedded **Jitsi Meet Telehealth Video Room**, one-click **Prescription Refill Approvals**, and **QR-Verified Branded A4 PDF Prescriptions**.
+* **Lab Vault, EHR Archive & Messaging:** Persistent Lab & Radiology Vault (`/doctor/labs`), AI-searchable EHR Archive (`/doctor/records`), and real-time in-portal patient chat (`/doctor/messages`).
+
+### 2. Manager Portal (`/manager/*`)
+* **Operations & Visual Calendar:** Multi-doctor/room visual schedule with Out-of-Office / Room Maintenance blocks (`schedule_blocks`), check-in workflow, and one-click bilingual **WhatsApp Appointment Reminders**.
+* **Financials & Commissions:** Configurable doctor revenue-share `%`, gross vs. clinician payout vs. clinic net breakdown, 14-day daily billing reconciliation, and **UTF-8 CSV exports** (Excel-ready for Arabic & English).
+* **Pharmacy, Inventory & Audit Log:** Live stock levels, low-stock alerts, pharmacy order fulfillment, global AI engine switcher (`Gemini` / `Llama 3.3`), Base/Pro subscription tier toggle, and immutable **Security Audit Log** (`/manager/audit-log`).
+
+### 3. Receptionist / Front Desk Portal (`/receptionist/*`)
+* Scoped access to **Appointments & Check-In**, **Patient Directory**, **Add User**, **WhatsApp Reminders**, and **Waiting Room TV (`/display`)**—isolated from financial reports, commissions, and system settings.
+
+### 4. Patient Portal (`/patient/*`)
+* **Conflict-Free Online Booking & Digital Intake:** Real-time slot-conflict checking (doctor & room), In-Person or **Telehealth Video** visits, and a digital pre-visit intake form syncing allergies and symptoms straight to the physician.
+* **Live Queue & Vitals:** Real-time waiting queue position banner, 7-day Pulse & Glucose charts, active prescriptions, and online invoice checkout (`Card`, `Wallet / InstaPay`, `Fawry`) with **QR-Verified PDF Receipts**.
+* **Smart Pharmacy, Lab Vault & PWA:** Home delivery ordering, one-click refill requests, lab report viewing, secure doctor messaging, and full **Installable PWA** support.
+
+---
+
+## Demo Accounts (Live Supabase PostgreSQL)
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Manager** | `admin@nmuclinic.com` | `NmuAdmin@2026` |
 | **Doctor** | `doctor@nmuclinic.com` | `NmuDoctor@2026` |
+| **Manager** | `admin@nmuclinic.com` | `NmuAdmin@2026` |
 | **Receptionist** | `reception@nmuclinic.com` | `NmuFront@2026` |
 | **Patient** | `patient@nmuclinic.com` | `NmuPatient@2026` |
 
@@ -50,21 +63,22 @@ A modern, bilingual (**Arabic RTL / English LTR**) multi-role healthcare SaaS pl
 
 ```text
 NMU-Clinic/
-├── design-system/nmu-clinic/   # Master design system, W3C tokens.json & tokens.css
-├── docs/                       # Role design documentation
+├── design-system/nmu-clinic/       # Design tokens (MASTER.md, tokens.json, tokens.css)
+├── docs/
+│   └── MULTI_TENANCY_MIGRATION.md  # Supabase PostgreSQL RLS, PITR backups & SaaS runbook
+├── supabase/
+│   └── schema.sql                  # Production multi-tenant PostgreSQL schema & RLS policies
 └── react-app/
-    ├── api/ai.js               # Vercel serverless AI proxy (keeps AI keys server-side)
-    ├── public/                 # PWA manifest.webmanifest, sw.js, icons
-    ├── src/
-    │   ├── components/         # Accessible UI primitives, Modals, Telehealth, Sidebar
-    │   ├── contexts/           # AuthContext (Firebase Auth) & LanguageContext (AR/EN)
-    │   ├── layouts/            # Doctor, Manager, Patient, Receptionist App Shells
-    │   ├── pages/              # Lazy-loaded role pages + WaitingRoomDisplay + LabVault + Messages
-    │   ├── services/           # AI router (Gemini + Groq/Llama 3.3)
-    │   └── utils/              # Slot-conflict engine, SOAP templates, QR PDF, WhatsApp, Audit Log + Vitest tests
-    ├── database.rules.json     # Role-based Firebase Realtime Database Security Rules
-    ├── firebase.json           # Firebase Hosting & Database configuration
-    └── vercel.json             # Vercel SPA + /api/* serverless rewrites
+    ├── api/ai.js                   # Vercel serverless AI proxy (keeps AI keys off client)
+    ├── public/                     # PWA manifest, Service Worker, favicons & OG assets
+    └── src/
+        ├── components/             # Sidebar, TopHeader (Ctrl+K), AIDraftBanner, TelehealthModal, UI kit
+        ├── contexts/               # AuthContext (Supabase Auth) & LanguageContext (AR/EN)
+        ├── layouts/                # Doctor, Manager, Patient, Receptionist layouts
+        ├── pages/                  # Code-split pages for all 4 portals + Landing + WaitingRoomDisplay
+        ├── services/               # supabaseDb (PostgreSQL + Realtime), tenantConfig, AI router
+        ├── utils/                  # Slot-conflict engine, SOAP templates, QR PDF, WhatsApp, Vitest tests
+        └── supabase.js             # Supabase JS client initialization
 ```
 
 ---
@@ -74,7 +88,7 @@ NMU-Clinic/
 ```bash
 cd react-app
 cp .env.example .env
-# Fill in your Firebase keys in react-app/.env
+# Add VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, and AI keys in react-app/.env
 npm install
 npm run dev
 ```
@@ -82,16 +96,14 @@ npm run dev
 ### Testing & Production Build
 ```bash
 cd react-app
-npm test        # Runs Vitest unit test suite
-npm run build   # Produces code-split production bundle in dist/
+npm test        # Runs Vitest unit test suite (9 tests)
+npm run build   # Builds code-split production bundle in dist/
 ```
 
 ---
 
-## Protecting AI Keys in Production
+## Production Security Checklist
 
-To keep `GEMINI_API_KEY` and `GROQ_API_KEY` completely off the browser bundle:
-1. Deploy `react-app/` to **Vercel** (root directory: `react-app`).
-2. Add `VITE_AI_PROXY_URL=/api/ai` along with your `VITE_FIREBASE_*` variables.
-3. Add **`GEMINI_API_KEY`** and **`GROQ_API_KEY`** (without the `VITE_` prefix) as **Server Environment Variables** in Vercel. All AI requests automatically route through [react-app/api/ai.js](react-app/api/ai.js).
-4. Alternatively, if deploying purely on Firebase Hosting, restrict your Gemini API key by **HTTP Referrer** (`https://nmu-clinic-pro-2026.web.app/*`) in Google Cloud Console.
+1. **Database Isolation & Backups:** Apply [supabase/schema.sql](supabase/schema.sql) in Supabase and enable **Point-in-Time Recovery (PITR)** or scheduled encrypted `pg_dump` backups (see [docs/MULTI_TENANCY_MIGRATION.md](docs/MULTI_TENANCY_MIGRATION.md)).
+2. **Server-Side AI Proxy:** Deploy `react-app/` on **Vercel** with `VITE_AI_PROXY_URL=/api/ai` and set `GEMINI_API_KEY` / `GROQ_API_KEY` as server-only environment variables so no AI key is ever bundled into the browser.
+3. **Auth Hardening:** Enable **Leaked Password Protection** in Supabase Auth settings before onboarding live clinics.
