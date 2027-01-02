@@ -43,12 +43,7 @@ export default function Sidebar({ roleTitle, roleSubtitle, navItems, userProfile
                 {/* Brand Header — single crisp line like CareSync Clinic */}
                 <div className="h-16 px-5 flex items-center justify-between border-b border-[#E6ECF2] dark:border-slate-800/90 shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2E86AB] to-[#24B493] flex items-center justify-center text-white shrink-0 shadow-xs">
-                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" fill="currentColor" fillOpacity="0.18" />
-                                <path d="M6 12h3l1.5 -3l3 6l1.5 -3h3" />
-                            </svg>
-                        </div>
+                        <img src="/logo.png" alt="PulseDesk" className="w-9 h-9 object-contain shrink-0" />
                         <h2 className="text-[18px] font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
                             {t('clinic_name')}
                         </h2>

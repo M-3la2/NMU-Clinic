@@ -15,8 +15,8 @@ function AppLoadingScreen() {
             aria-busy="true"
             className="min-h-screen bg-[#F3F6FA] dark:bg-[#090F1A] flex flex-col items-center justify-center gap-4 p-6"
         >
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2E86AB] to-[#24B493] text-white flex items-center justify-center shadow-md">
-                <span className="material-symbols-outlined text-2xl" aria-hidden="true">local_hospital</span>
+            <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 p-2 flex items-center justify-center shadow-md border border-slate-200/70 dark:border-slate-700">
+                <img src="/logo.png" alt="PulseDesk" className="w-full h-full object-contain" />
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300 text-sm font-semibold">
                 <span className="w-4 h-4 border-2 border-[#2E7EB8]/30 border-t-[#2E7EB8] rounded-full animate-spin" />

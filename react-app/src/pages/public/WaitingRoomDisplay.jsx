@@ -42,8 +42,8 @@ export default function WaitingRoomDisplay() {
             {/* Top Bar */}
             <header className="flex items-center justify-between gap-4 pb-6 border-b border-slate-800">
                 <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-cyan-600 flex items-center justify-center shadow-lg">
-                        <span className="material-symbols-outlined text-3xl" aria-hidden="true">local_hospital</span>
+                    <div className="w-14 h-14 rounded-2xl bg-white p-2 flex items-center justify-center shadow-lg">
+                        <img src="/logo.png" alt="PulseDesk" className="w-full h-full object-contain" />
                     </div>
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">PulseDesk</h1>

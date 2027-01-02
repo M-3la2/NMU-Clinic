@@ -93,8 +93,8 @@ export default function Login() {
             {/* Brand / Clinical Trust Panel */}
             <section className="hidden lg:flex lg:col-span-5 xl:col-span-6 bg-gradient-to-br from-[#1B5C87] via-[#2E7EB8] to-slate-900 text-white p-12 xl:p-16 flex-col justify-between relative overflow-hidden">
                 <div className="relative z-10 flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-xs border border-white/15 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-2xl text-sky-100" aria-hidden="true">local_hospital</span>
+                    <div className="w-11 h-11 rounded-xl bg-white p-1.5 shadow-sm flex items-center justify-center">
+                        <img src="/logo.png" alt="PulseDesk" className="w-full h-full object-contain" />
                     </div>
                     <div>
                         <p className="text-lg font-extrabold tracking-tight">PulseDesk</p>
@@ -144,9 +144,7 @@ export default function Login() {
             <section className="lg:col-span-7 xl:col-span-6 flex flex-col justify-between p-6 sm:p-10">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5 lg:hidden">
-                        <div className="w-9 h-9 rounded-xl bg-[#2E7EB8] text-white flex items-center justify-center">
-                            <span className="material-symbols-outlined text-xl" aria-hidden="true">local_hospital</span>
-                        </div>
+                        <img src="/logo.png" alt="PulseDesk" className="w-9 h-9 object-contain" />
                         <span className="font-extrabold text-slate-900 dark:text-white">PulseDesk</span>
                     </div>
                     <div className="flex items-center gap-2 ms-auto">

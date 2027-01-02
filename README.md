@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./react-app/public/favicon.svg" alt="PulseDesk Logo" width="84" height="84" />
+<img src="./react-app/public/logo.png" alt="PulseDesk Logo" width="96" height="96" />
 
 # 🏥 PulseDesk
 
