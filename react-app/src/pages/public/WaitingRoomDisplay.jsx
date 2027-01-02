@@ -46,7 +46,7 @@ export default function WaitingRoomDisplay() {
                         <span className="material-symbols-outlined text-3xl" aria-hidden="true">local_hospital</span>
                     </div>
                     <div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">NMU Clinic</h1>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">PulseDesk</h1>
                         <p className="text-sm text-cyan-400 font-semibold">
                             {isAr ? 'شاشة صالة الانتظار الحية' : 'Live Clinic Waiting Room Queue'}
                         </p>
@@ -147,7 +147,7 @@ export default function WaitingRoomDisplay() {
             </main>
 
             <footer className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
-                <span>{isAr ? 'تحديث تلقائي لحظي • NMU Clinic' : 'Live auto-updating display • NMU Clinic'}</span>
+                <span>{isAr ? 'تحديث تلقائي لحظي • PulseDesk' : 'Live auto-updating display • PulseDesk'}</span>
                 <Link to="/manager/dashboard" className="text-cyan-400 hover:underline font-semibold">
                     {isAr ? 'العودة للوحة التحكم' : 'Back to Dashboard'}
                 </Link>

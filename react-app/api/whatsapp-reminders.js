@@ -50,7 +50,7 @@ async function sendWatiWhatsApp({ phone, endpoint, token, templateName, params }
         },
         body: JSON.stringify({
             template_name: templateName || 'appointment_reminder_ar',
-            broadcast_name: 'nmu_clinic_auto_reminder',
+            broadcast_name: 'pulsedesk_auto_reminder',
             parameters: [
                 { name: 'patient_name', value: String(params[0] || '-') },
                 { name: 'doctor_name', value: String(params[1] || '-') },

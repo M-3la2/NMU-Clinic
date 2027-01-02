@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./react-app/public/favicon.svg" alt="NMU Clinic Logo" width="84" height="84" />
+<img src="./react-app/public/favicon.svg" alt="PulseDesk Logo" width="84" height="84" />
 
-# 🏥 NMU Clinic
+# 🏥 PulseDesk
 
 ### **The Calm, Multi-Tenant Clinical EHR & Healthcare SaaS Platform**
 
@@ -50,7 +50,7 @@
 
 <br />
 
-<img src="./react-app/public/og-image.png" alt="NMU Clinic Clinical Command Center Preview" width="90%" />
+<img src="./react-app/public/og-image.png" alt="PulseDesk Clinical Command Center Preview" width="90%" />
 
 </div>
 
@@ -270,6 +270,6 @@ Distributed under the **MIT License**. See the repository for more details.
 **Built with care for modern healthcare teams by [Mohamed Alaa El-Din](https://github.com/M-3la2)**
 
 [![GitHub](https://img.shields.io/badge/GitHub-M--3la2-181717?style=for-the-badge&logo=github)](https://github.com/M-3la2)
-[![Live Demo](https://img.shields.io/badge/Live_Platform-NMU_Clinic-2E7EB8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nmu-clinic-pro-2026.web.app)
+[![Live Demo](https://img.shields.io/badge/Live_Platform-PulseDesk-2E7EB8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nmu-clinic-pro-2026.web.app)
 
 </div>

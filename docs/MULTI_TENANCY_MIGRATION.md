@@ -12,7 +12,7 @@ Before onboarding paying clinics, patient medical records and financial ledgers 
 - **Supabase Pro (Recommended for production clinics):** Enable **Point-in-Time Recovery (PITR)** for 1-minute RPO and encrypted daily WAL archiving.
 - **Self-managed / Extra Off-site Backup:** Run an encrypted daily `pg_dump` via GitHub Actions or cron to S3 / Cloudflare R2:
   ```bash
-  pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner | gzip > "nmu-clinic-$(date +%F).dump.gz"
+  pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner | gzip > "pulsedesk-$(date +%F).dump.gz"
   ```
 
 ## 3. Clinical AI Liability Policy

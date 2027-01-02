@@ -59,10 +59,10 @@ export function generatePrescriptionPDF({
     diagnosis,
     medications = [],
     allergies = '',
-    clinicName = 'NMU Clinic',
+    clinicName = 'PulseDesk',
 }) {
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const verifyCode = `NMU-RX-${String(prescriptionId || Date.now()).slice(-8).toUpperCase()}`;
+    const verifyCode = `PD-RX-${String(prescriptionId || Date.now()).slice(-8).toUpperCase()}`;
 
     // Branded Header Banner
     doc.setFillColor(8, 145, 178); // Clinical Cyan #0891B2
@@ -183,7 +183,7 @@ export function generatePrescriptionPDF({
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text(`Verification ID: ${verifyCode}`, 50, footerY + 12);
-    doc.text('Issued electronically via NMU Clinic EHR Platform.', 50, footerY + 18);
+    doc.text('Issued electronically via PulseDesk EHR Platform.', 50, footerY + 18);
     doc.text('Valid for pharmacy dispensing upon pharmacist verification.', 50, footerY + 24);
 
     doc.setTextColor(15, 23, 42);
@@ -194,7 +194,7 @@ export function generatePrescriptionPDF({
     doc.setTextColor(100, 116, 139);
     doc.text('Electronic Signature', 194, footerY + 23, { align: 'right' });
 
-    doc.save(`NMU-Prescription-${verifyCode}.pdf`);
+    doc.save(`PulseDesk-Prescription-${verifyCode}.pdf`);
 }
 
 export function generateReceiptPDF({
@@ -206,10 +206,10 @@ export function generateReceiptPDF({
     status = 'paid',
     paymentMethod = 'Cash / Card',
     service = 'Clinical Consultation',
-    clinicName = 'NMU Clinic',
+    clinicName = 'PulseDesk',
 }) {
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const verifyCode = `NMU-INV-${String(invoiceId || Date.now()).slice(-8).toUpperCase()}`;
+    const verifyCode = `PD-INV-${String(invoiceId || Date.now()).slice(-8).toUpperCase()}`;
 
     // Header
     doc.setFillColor(15, 23, 42);
@@ -295,7 +295,7 @@ export function generateReceiptPDF({
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.text(`Receipt Reference: ${verifyCode}`, 50, footerY + 13);
-    doc.text('Thank you for choosing NMU Clinic Healthcare Systems.', 50, footerY + 19);
+    doc.text('Thank you for choosing PulseDesk Health Systems.', 50, footerY + 19);
 
-    doc.save(`NMU-Receipt-${verifyCode}.pdf`);
+    doc.save(`PulseDesk-Receipt-${verifyCode}.pdf`);
 }

@@ -26,7 +26,7 @@ const groqFetch = async (prompt, isJson = true) => {
     const payload = {
         model: MODEL,
         messages: [
-            { role: "system", content: "أنت مساعد طبي ذكي محترف في عيادة NMU Clinic. رد دائماً بصيغة JSON حصراً وتجنب أي مقدمات. قدم معلومات طبية تفصيلية ودقيقة." },
+            { role: "system", content: "أنت مساعد طبي ذكي محترف في عيادة PulseDesk. رد دائماً بصيغة JSON حصراً وتجنب أي مقدمات. قدم معلومات طبية تفصيلية ودقيقة." },
             { role: "user", content: prompt }
         ],
         temperature: 0.1,
@@ -63,7 +63,7 @@ export const analyzeClinicalData = async (notes, vitals, history) => {
     const cacheKey = `llama_v2_clinic_${notes}_${JSON.stringify(vitals)}_${JSON.stringify(history)}`;
     if (resultsCache.has(cacheKey)) return resultsCache.get(cacheKey);
 
-    const prompt = `System: أنت مساعد طبي ذكي محترف خاص بـ (عيادة NMU Clinic).
+    const prompt = `System: أنت مساعد طبي ذكي محترف خاص بـ (عيادة PulseDesk).
     User: حلل البيانات التالية وقدم تقريراً بصيغة JSON حصراً.
     هام: تحقق من وجود أي تعارضات دوائية (Drug Interactions) بين الأدوية المقترحة وأي أدوية سابقة للمريض.
 

@@ -15,7 +15,7 @@ export default function PatientInvoices() {
 
     const [invoices, setInvoices] = useState([]);
     const [clinicHandles, setClinicHandles] = useState({
-        instapayHandle: 'nmuclinic@instapay',
+        instapayHandle: 'pulsedesk@instapay',
         fawryMerchantCode: '78901',
     });
     const [loading, setLoading] = useState(true);
@@ -30,7 +30,7 @@ export default function PatientInvoices() {
             if (snap.exists()) {
                 const s = snap.val();
                 setClinicHandles({
-                    instapayHandle: s.instapayHandle || 'nmuclinic@instapay',
+                    instapayHandle: s.instapayHandle || 'pulsedesk@instapay',
                     fawryMerchantCode: s.fawryMerchantCode || '78901',
                 });
             }

@@ -51,7 +51,7 @@ export const analyzeClinicalData = async (notes, vitals, history) => {
         const truncatedNotes = notes.substring(0, 1000);
         const limitedHistory = history?.slice(0, 5) || [];
 
-        const prompt = `System: أنت مساعد طبي ذكي محترف خاص بـ (عيادة NMU Clinic).
+        const prompt = `System: أنت مساعد طبي ذكي محترف خاص بـ (عيادة PulseDesk).
 User: حلل البيانات التالية وقدم تقريراً بصيغة JSON حصراً.
 هام: تحقق من وجود أي تعارضات دوائية (Drug Interactions) بين الأدوية المقترحة وأي أدوية سابقة للمريض.
 
@@ -209,7 +209,7 @@ export const smartSearch = async (query, data, role) => {
     try {
         if (!API_KEY && !PROXY_URL) throw new Error("VITE_GEMINI_API_KEY is missing");
 
-        const prompt = `System: أنت مساعد ذكي خبير في تحليل البيانات الطبية والعملية لعيادة NMU Clinic.
+        const prompt = `System: أنت مساعد ذكي خبير في تحليل البيانات الطبية والعملية لعيادة PulseDesk.
 User: البيانات المتوفرة (JSON): ${JSON.stringify(data).substring(0, 5000)}
 السؤال: "${query}"
 المطلوب:
@@ -290,7 +290,7 @@ export const getSymptomRecommendations = async (symptoms) => {
         const cacheKey = `symptom_${symptoms}`;
         if (resultsCache.has(cacheKey)) return resultsCache.get(cacheKey);
         
-        const prompt = `System: أنت صيدلي إكلينيكي ذكي ومساعد طبي في عيادة NMU. المريض يشرح أعراضه، والمطلوب منك تقديم ترشيحات لأدوية (بدون وصفة طبية عادة أو أدوية أساسية) مع شرح بسيط لكل دواء.
+        const prompt = `System: أنت صيدلي إكلينيكي ذكي ومساعد طبي في عيادة PulseDesk. المريض يشرح أعراضه، والمطلوب منك تقديم ترشيحات لأدوية (بدون وصفة طبية عادة أو أدوية أساسية) مع شرح بسيط لكل دواء.
         
         الأعراض المشروحة: "${symptoms}"
         
@@ -398,7 +398,7 @@ export const generatePreVisitBrief = async (patientName, vitals, history = [], i
             meds: (h.prescriptions || []).map(p => p.name)
         }));
 
-        const prompt = `System: أنت مساعد سريري ذكي في عيادة NMU Clinic.
+        const prompt = `System: أنت مساعد سريري ذكي في عيادة PulseDesk.
 User: أعدّ ملخصاً سريعاً قبل دخول المريض "${patientName}" للطبيب بصيغة JSON حصراً.
 العلامات الحيوية الأخيرة: ${JSON.stringify(vitals || {})}
 استمارة ما قبل الزيارة: ${JSON.stringify(intake || {})}

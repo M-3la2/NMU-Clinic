@@ -118,7 +118,7 @@ export default function LandingPage() {
                         </div>
                         <div>
                             <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white block leading-none">
-                                NMU Clinic
+                                PulseDesk
                             </span>
                             <span className="text-[11px] font-semibold text-cyan-700 dark:text-cyan-400">
                                 {isAr ? 'منصة الإدارة السريرية' : 'Clinical Healthcare OS'}
@@ -480,7 +480,7 @@ export default function LandingPage() {
             {/* Footer */}
             <footer className="border-t border-slate-200/70 dark:border-slate-800/80 py-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-                    <span>© {new Date().getFullYear()} NMU Clinic Healthcare Systems</span>
+                    <span>© {new Date().getFullYear()} PulseDesk Health Systems</span>
                     <div className="flex items-center gap-5 font-semibold">
                         <Link to="/login" className="hover:text-cyan-700 dark:hover:text-cyan-400">
                             {isAr ? 'تسجيل الدخول' : 'Sign In'}

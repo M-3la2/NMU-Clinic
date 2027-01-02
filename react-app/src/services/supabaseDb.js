@@ -523,7 +523,7 @@ export async function get(dbRef) {
                 whatsappProvider: data.whatsapp_provider || 'meta_cloud',
                 whatsappPhoneNumberId: data.whatsapp_phone_number_id || '',
                 whatsappTemplateName: data.whatsapp_template_name || 'appointment_reminder_ar',
-                instapayHandle: data.instapay_handle || 'nmuclinic@instapay',
+                instapayHandle: data.instapay_handle || 'pulsedesk@instapay',
                 fawryMerchantCode: data.fawry_merchant_code || '78901',
                 ai_config: { provider: data.ai_provider || 'gemini' },
             };

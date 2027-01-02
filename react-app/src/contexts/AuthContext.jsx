@@ -20,7 +20,7 @@ function AppLoadingScreen() {
             </div>
             <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300 text-sm font-semibold">
                 <span className="w-4 h-4 border-2 border-[#2E7EB8]/30 border-t-[#2E7EB8] rounded-full animate-spin" />
-                <span>NMU Clinic</span>
+                <span>PulseDesk</span>
             </div>
         </div>
     );

@@ -24,7 +24,7 @@ export default function TopHeader({
 
     const [query, setQuery] = useState('');
     const [searchOpen, setSearchOpen] = useState(false);
-    const [branch, setBranch] = useState(() => localStorage.getItem('nmu_branch') || 'main-a');
+    const [branch, setBranch] = useState(() => localStorage.getItem('pulsedesk_branch') || 'main-a');
     const [now, setNow] = useState(() => new Date());
     const inputRef = useRef(null);
     const dropdownRef = useRef(null);
@@ -64,7 +64,7 @@ export default function TopHeader({
 
     const handleBranchChange = (val) => {
         setBranch(val);
-        localStorage.setItem('nmu_branch', val);
+        localStorage.setItem('pulsedesk_branch', val);
     };
 
     const filteredNav = query.trim()

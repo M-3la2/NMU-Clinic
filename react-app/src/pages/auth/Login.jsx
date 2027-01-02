@@ -97,7 +97,7 @@ export default function Login() {
                         <span className="material-symbols-outlined text-2xl text-sky-100" aria-hidden="true">local_hospital</span>
                     </div>
                     <div>
-                        <p className="text-lg font-extrabold tracking-tight">NMU Clinic</p>
+                        <p className="text-lg font-extrabold tracking-tight">PulseDesk</p>
                         <p className="text-xs text-sky-100/80 font-medium">
                             {isAr ? 'منصة الإدارة السريرية المتكاملة' : 'Integrated Clinical Management'}
                         </p>
@@ -136,7 +136,7 @@ export default function Login() {
                 </div>
 
                 <p className="relative z-10 text-xs text-sky-100/60">
-                    © {new Date().getFullYear()} NMU Clinic Healthcare Systems
+                    © {new Date().getFullYear()} PulseDesk Health Systems
                 </p>
             </section>
 
@@ -147,7 +147,7 @@ export default function Login() {
                         <div className="w-9 h-9 rounded-xl bg-[#2E7EB8] text-white flex items-center justify-center">
                             <span className="material-symbols-outlined text-xl" aria-hidden="true">local_hospital</span>
                         </div>
-                        <span className="font-extrabold text-slate-900 dark:text-white">NMU Clinic</span>
+                        <span className="font-extrabold text-slate-900 dark:text-white">PulseDesk</span>
                     </div>
                     <div className="flex items-center gap-2 ms-auto">
                         <LanguageToggle />
@@ -158,7 +158,7 @@ export default function Login() {
                 <div className="w-full max-w-md mx-auto my-auto py-8">
                     <div className="mb-8">
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                            {isAr ? 'تسجيل الدخول' : 'Sign in to NMU Clinic'}
+                            {isAr ? 'تسجيل الدخول' : 'Sign in to PulseDesk'}
                         </h1>
                         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
                             {isAr
@@ -194,7 +194,7 @@ export default function Login() {
                                     required
                                     autoComplete="email"
                                     dir="ltr"
-                                    placeholder="name@nmuclinic.com"
+                                    placeholder="name@pulsedesk.health"
                                     className="w-full h-12 ps-11 pe-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm font-medium focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none transition-colors"
                                 />
                             </div>

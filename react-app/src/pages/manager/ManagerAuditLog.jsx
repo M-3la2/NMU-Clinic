@@ -42,7 +42,7 @@ export default function ManagerAuditLog() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `NMU-Audit-Log-${new Date().toISOString().split('T')[0]}.csv`;
+        a.download = `PulseDesk-Audit-Log-${new Date().toISOString().split('T')[0]}.csv`;
         a.click();
         URL.revokeObjectURL(url);
     };

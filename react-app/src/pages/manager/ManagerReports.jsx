@@ -230,7 +230,7 @@ export default function ManagerReports() {
 
     const handleExportCommissionsCSV = () => {
         downloadCSV(
-            `NMU-Doctor-Commissions-${today}.csv`,
+            `PulseDesk-Doctor-Commissions-${today}.csv`,
             ['Doctor', 'Consultations', 'Gross Revenue (EGP)', `Doctor Share (${commissionRate}%)`, `Clinic Share (${100 - commissionRate}%)`],
             doctorCommissions.map((d) => [d.doctorName, d.visits, d.gross, d.doctorShare, d.clinicShare])
         );
@@ -239,7 +239,7 @@ export default function ManagerReports() {
 
     const handleExportReconciliationCSV = () => {
         downloadCSV(
-            `NMU-Shift-Reconciliation-${today}.csv`,
+            `PulseDesk-Shift-Reconciliation-${today}.csv`,
             ['Date', 'Invoices', 'Total Billed (EGP)', 'Collected / Paid (EGP)', 'Pending (EGP)'],
             dailyReconciliation.map((d) => [d.date, d.count, d.total, d.paid, d.pending])
         );

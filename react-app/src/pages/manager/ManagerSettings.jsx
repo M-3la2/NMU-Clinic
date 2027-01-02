@@ -11,7 +11,7 @@ export default function ManagerSettings() {
     const isAr = language === 'ar';
 
     const [settings, setSettings] = useState({
-        clinicName: 'NMU Clinic System',
+        clinicName: 'PulseDesk',
         emergencyPhone: '19000',
         autoConfirm: false,
         planTier: 'pro',
@@ -19,7 +19,7 @@ export default function ManagerSettings() {
         whatsappProvider: 'meta_cloud',
         whatsappPhoneNumberId: '',
         whatsappTemplateName: 'appointment_reminder_ar',
-        instapayHandle: 'nmuclinic@instapay',
+        instapayHandle: 'pulsedesk@instapay',
         fawryMerchantCode: '78901',
     });
     const [waLogs, setWaLogs] = useState([]);
@@ -191,7 +191,7 @@ export default function ManagerSettings() {
                                     value={settings.instapayHandle}
                                     onChange={(e) => setSettings({ ...settings, instapayHandle: e.target.value })}
                                     dir="ltr"
-                                    placeholder="nmuclinic@instapay"
+                                    placeholder="pulsedesk@instapay"
                                     className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] outline-none text-sm font-semibold text-slate-900 dark:text-white"
                                 />
                             </div>

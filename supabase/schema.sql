@@ -1,5 +1,5 @@
 -- =============================================================================
--- NMU Clinic — Multi-Tenant PostgreSQL / Supabase Production Schema
+-- PulseDesk — Multi-Tenant PostgreSQL / Supabase Production Schema
 -- Strict per-clinic isolation via Row-Level Security (RLS)
 -- =============================================================================
 

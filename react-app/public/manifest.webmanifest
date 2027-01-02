@@ -1,6 +1,6 @@
 {
-  "name": "NMU Clinic — Smart Digital Healthcare OS",
-  "short_name": "NMU Clinic",
+  "name": "PulseDesk — Smart Digital Healthcare OS",
+  "short_name": "PulseDesk",
   "description": "Integrated clinical management, scheduling, telehealth, pharmacy, and AI EHR platform.",
   "start_url": "/",
   "display": "standalone",

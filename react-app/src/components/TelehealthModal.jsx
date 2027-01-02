@@ -17,8 +17,8 @@ export default function TelehealthModal({ isOpen, onClose, appointment, userDisp
 
     if (!isOpen || !appointment) return null;
 
-    const safeRoom = `NMUClinicVisit-${String(appointment.id || 'room').replace(/[^a-zA-Z0-9]/g, '').slice(-12)}`;
-    const encodedName = encodeURIComponent(userDisplayName || 'NMU Participant');
+    const safeRoom = `PulseDeskVisit-${String(appointment.id || 'room').replace(/[^a-zA-Z0-9]/g, '').slice(-12)}`;
+    const encodedName = encodeURIComponent(userDisplayName || 'PulseDesk Participant');
     const jitsiUrl = `https://meet.jit.si/${safeRoom}#userInfo.displayName="${encodedName}"&config.prejoinPageEnabled=false&config.startWithAudioMuted=false`;
 
     return createPortal(
@@ -65,7 +65,7 @@ export default function TelehealthModal({ isOpen, onClose, appointment, userDisp
                 <div className="flex-1 bg-black relative">
                     <iframe
                         src={jitsiUrl}
-                        title="NMU Clinic Telehealth Video Call"
+                        title="PulseDesk Telehealth Video Call"
                         allow="camera; microphone; fullscreen; display-capture; autoplay"
                         className="w-full h-full border-0"
                     />

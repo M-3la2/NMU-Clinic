@@ -161,7 +161,7 @@ export default function ManagerAddUser() {
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                placeholder="example@nmuclinic.com"
+                                placeholder="example@pulsedesk.health"
                                 dir="ltr"
                                 className="w-full h-11 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:border-[#2E7EB8] focus:ring-2 focus:ring-[#2E7EB8]/20 outline-none text-sm font-semibold text-slate-900 dark:text-white"
                             />
